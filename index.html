@@ -1694,10 +1694,18 @@
       const container = document.getElementById('monthlyHistoryList');
       if (!container) return;
 
-      if (!movementsData || movementsData.length === 0) {
+      // Obtener datos según modo
+      let sourceData = movementsData;
+      if (dashboardMode === 'personal' && auth.currentUser) {
+        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
+        const myUid = auth.currentUser.uid;
+        sourceData = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+      }
+
+      if (!sourceData || sourceData.length === 0) {
         container.innerHTML = `
           <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl text-center border border-slate-100 dark:border-slate-700/60">
-            <p class="text-xs text-slate-400">No hay movimientos registrados para estructurar el historial.</p>
+            <p class="text-xs text-slate-400">${dashboardMode === 'personal' ? 'No tienes movimientos personales para el historial.' : 'No hay movimientos registrados para estructurar el historial.'}</p>
           </div>`;
         document.getElementById('histTotalIngresos').innerText = formatCurrency(0);
         document.getElementById('histTotalGastos').innerText = formatCurrency(0);
@@ -1705,14 +1713,13 @@
         return;
       }
 
-      // 1. Agrupar por mes (Año-Mes: YYYY-MM)
       const monthlyGroup = {};
       let totalGlobalInc = 0;
       let totalGlobalExp = 0;
 
-      movementsData.forEach(m => {
+      sourceData.forEach(m => {
         if (!m.date) return;
-        const key = m.date.substring(0, 7); // Genera "YYYY-MM"
+        const key = m.date.substring(0, 7);
         const amt = parseFloat(m.amount) || 0;
 
         if (!monthlyGroup[key]) {
@@ -1729,7 +1736,6 @@
         monthlyGroup[key].count++;
       });
 
-      // 2. Actualizar tarjetas con Totales Históricos Globales
       const globalNet = totalGlobalInc - totalGlobalExp;
       document.getElementById('histTotalIngresos').innerText = formatCurrency(totalGlobalInc);
       document.getElementById('histTotalGastos').innerText = formatCurrency(totalGlobalExp);
@@ -1737,15 +1743,12 @@
       totalBalEl.innerText = formatCurrency(globalNet);
       totalBalEl.className = `text-sm font-bold mt-1 ${globalNet >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
-      // 3. Ordenar meses del más reciente al más antiguo
       const sortedKeys = Object.keys(monthlyGroup).sort().reverse();
-
       const monthNames = [
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
       ];
 
-      // 4. Renderizar tarjetas mensuales
       container.innerHTML = sortedKeys.map(key => {
         const [yearStr, monthStr] = key.split('-');
         const monthIndex = parseInt(monthStr, 10) - 1;
@@ -1948,21 +1951,24 @@
     }
 
     function setDashboardMode(mode) {
-      dashboardMode = mode;
-      const btnFam = document.getElementById('btnModeFamily');
-      const btnPer = document.getElementById('btnModePersonal');
-
-      if (mode === 'family') {
-        btnFam.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-700 text-[#E76F51] shadow-sm flex items-center justify-center gap-1.5";
-        btnPer.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5";
-      } else {
-        btnPer.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-700 text-[#E76F51] shadow-sm flex items-center justify-center gap-1.5";
-        btnFam.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5";
-      }
-      
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-      renderResumen();
-    }
+  dashboardMode = mode;
+  const btnFam = document.getElementById('btnModeFamily');
+  const btnPer = document.getElementById('btnModePersonal');
+  if (mode === 'family') {
+    btnFam.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-700 text-[#E76F51] shadow-sm flex items-center justify-center gap-1.5";
+    btnPer.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5";
+  } else {
+    btnPer.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-700 text-[#E76F51] shadow-sm flex items-center justify-center gap-1.5";
+    btnFam.className = "flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5";
+  }
+  
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+  renderResumen();
+  renderMovementsList();
+  renderGoals();
+  renderRecurring();
+  if (typeof renderMonthlyHistory === 'function') renderMonthlyHistory();
+}
 
     function renderResumen() {
       let filteredMovements = movementsData;
@@ -2258,40 +2264,53 @@
       return { start: null, end: null };
     }
 
-    function filterMovements() {
+     function filterMovements() {
       const searchEl = document.getElementById('searchInput');
       const typeEl = document.getElementById('filterType');
       const catEl = document.getElementById('filterCategory');
-
       const search = searchEl ? searchEl.value.toLowerCase() : '';
       const type = typeEl ? typeEl.value : 'all';
       const cat = catEl ? catEl.value : 'all';
       const { start, end } = getDateRangeBounds();
 
-      let filtered = movementsData.filter(m => {
+      // FILTRAR POR MODO FAMILIAR O PERSONAL
+      let sourceData = movementsData;
+      if (dashboardMode === 'personal' && auth.currentUser) {
+        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
+        const myUid = auth.currentUser.uid;
+        sourceData = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+      }
+
+      let filtered = sourceData.filter(m => {
         const matchesSearch = (m.note || '').toLowerCase().includes(search) ||
           (m.userName || '').toLowerCase().includes(search) ||
           (m.category || '').toLowerCase().includes(search);
         const matchesType = type === 'all' || m.type === type;
         const matchesCat = cat === 'all' || m.category === cat;
-
         let matchesDate = true;
         if (start || end) {
           const d = m.date || '';
           if (start && d < start) matchesDate = false;
           if (end && d > end) matchesDate = false;
         }
-
         return matchesSearch && matchesType && matchesCat && matchesDate;
       });
 
-      filteredMovementsCache = filtered;
+      // ORDENAR CRONOLÓGICAMENTE: LO MÁS NUEVO ARRIBA
+      filtered.sort((a, b) => {
+        const dateA = a.date || '';
+        const dateB = b.date || '';
+        if (dateA !== dateB) return dateB.localeCompare(dateA);
+        const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.createdAt?.seconds ? a.createdAt.seconds * 1000 : (new Date(a.createdAt || 0).getTime() || 0));
+        const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : (new Date(b.createdAt || 0).getTime() || 0));
+        return timeB - timeA;
+      });
 
+      filteredMovementsCache = filtered;
       const container = document.getElementById('fullMovementsList');
       if (!container) return;
-
       if (filtered.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No se encontraron movimientos.</p>';
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${dashboardMode === 'personal' ? 'No tienes movimientos personales registrados.' : 'No se encontraron movimientos.'}</p>`;
       } else {
         container.innerHTML = filtered.map(m => createMovementHTML(m)).join('');
       }
@@ -2450,18 +2469,24 @@
       document.getElementById('receiptViewModal').classList.add('hidden');
     }
 
-    function renderGoals() {
+        function renderGoals() {
       const container = document.getElementById('goalsList');
-      if (goalsData.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 col-span-2">No hay metas configuradas.</p>';
+      
+      // Filtrar metas personales o familiares
+      let displayGoals = goalsData;
+      if (dashboardMode === 'personal' && auth.currentUser) {
+        displayGoals = goalsData.filter(g => !g.userId || g.userId === auth.currentUser.uid);
+      }
+
+      if (displayGoals.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 col-span-2">${dashboardMode === 'personal' ? 'No tienes metas personales configuradas.' : 'No hay metas configuradas.'}</p>`;
         return;
       }
 
-      container.innerHTML = goalsData.map(g => {
+      container.innerHTML = displayGoals.map(g => {
         const target = parseFloat(g.targetAmount) || 1;
         const current = parseFloat(g.currentAmount) || 0;
         const pct = Math.min(100, Math.round((current / target) * 100));
-
         return `
           <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
             <div class="flex items-center justify-between">
@@ -2478,7 +2503,6 @@
                 <div class="bg-[#E76F51] h-full transition-all duration-500 rounded-full" style="width: ${pct}%"></div>
               </div>
             </div>
-
             <button onclick="openGoalDepositModal('${g.id}')" class="w-full py-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 font-bold text-xs rounded-xl hover:bg-emerald-100 transition-colors flex items-center justify-center gap-1">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
               <span>Abonar Ahorro</span>
@@ -2495,27 +2519,28 @@
       document.getElementById('goalModal').classList.remove('hidden');
     }
 
-    function closeGoalModal() { document.getElementById('goalModal').classList.add('hidden'); }
+    function closeGoalModal() { 
+      document.getElementById('goalModal').classList.add('hidden'); 
+    }
 
     async function handleSaveGoal(e) {
       e.preventDefault();
       const title = document.getElementById('goalTitle').value.trim();
       const target = parseFloat(document.getElementById('goalTarget').value);
-
       if (!title || !target) return;
-
       try {
         await db.collection('families').doc(currentUserData.familyId).collection('goals').add({
           title: title,
           targetAmount: target,
           currentAmount: 0,
+          userId: auth.currentUser.uid,
+          userName: currentUserData.displayName || currentUserData.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         showToast("Meta creada");
         closeGoalModal();
       } catch (err) { showToast("Error al crear meta"); }
     }
-
     function openGoalDepositModal(goalId) {
       document.getElementById('depositGoalId').value = goalId;
       document.getElementById('depositAmount').value = '';
@@ -2689,15 +2714,19 @@
       const container = document.getElementById('recurringList');
       const homeSection = document.getElementById('homeRecurringSection');
       const homeList = document.getElementById('homeRecurringList');
+      
+      let displayRecurring = recurringData;
+      if (dashboardMode === 'personal' && auth.currentUser) {
+        displayRecurring = recurringData.filter(r => !r.userId || r.userId === auth.currentUser.uid);
+      }
 
-      if (recurringData.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No hay gastos recurrentes registrados.</p>';
+      if (displayRecurring.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${dashboardMode === 'personal' ? 'No tienes gastos recurrentes personales.' : 'No hay gastos recurrentes registrados.'}</p>`;
         if(homeSection) homeSection.classList.add('hidden');
         if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
         return;
       }
-
-      container.innerHTML = recurringData.map(r => {
+      container.innerHTML = displayRecurring.map(r => {
         const iconName = CATEGORY_ICONS[r.category] || 'tag';
         return `
         <div class="flex items-center justify-between p-3.5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md">
@@ -2719,10 +2748,9 @@
         </div>
         `;
       }).join('');
-
       if (homeSection) {
         homeSection.classList.remove('hidden');
-        homeList.innerHTML = recurringData.slice(0, 3).map(r => {
+        homeList.innerHTML = displayRecurring.slice(0, 3).map(r => {
           const iconName = CATEGORY_ICONS[r.category] || 'tag';
           return `
           <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-100 dark:border-slate-800 transition-colors">
@@ -2742,7 +2770,6 @@
           `;
         }).join('');
       }
-
       lucide.createIcons();
       if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
     }
@@ -2779,19 +2806,18 @@
       let cat = document.getElementById('recCategory').value;
       const customCategoryInput = document.getElementById('recCustomCategory');
       const customCategoryVal = customCategoryInput ? customCategoryInput.value.trim() : '';
-
       if (!name || !amount || amount <= 0) return;
       if (!cat) { showToast('Selecciona una categoría'); return; }
-
       if (cat.toLowerCase().includes('otros') && customCategoryVal.length > 0) {
         cat = customCategoryVal;
       }
-
       try {
         await db.collection('families').doc(currentUserData.familyId).collection('recurring').add({
           name: name,
           amount: amount,
           category: cat,
+          userId: auth.currentUser.uid,
+          userName: currentUserData.displayName || currentUserData.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         showToast("Gasto recurrente guardado");
@@ -3001,14 +3027,21 @@
     // EXPORTACIÓN CSV (ORDENADO ALFABÉTICAMENTE POR CATEGORÍA)
     // ============================================
     function exportToCSV() {
+      // 1. Filtrar si estamos en modo personal
+      let baseData = movementsData;
+      if (dashboardMode === 'personal' && auth.currentUser) {
+        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
+        const myUid = auth.currentUser.uid;
+        baseData = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+      }
+
       let data = (filteredMovementsCache && Array.isArray(filteredMovementsCache) && document.getElementById('filterDateRange'))
         ? [...filteredMovementsCache]
-        : [...movementsData];
+        : [...baseData];
 
-      // 1. FILTRAR POR FECHAS (DESDE - HASTA)
+      // 2. Filtro de Fechas Desde - Hasta
       const exportDesde = document.getElementById('exportDesde')?.value;
       const exportHasta = document.getElementById('exportHasta')?.value;
-
       if (exportDesde || exportHasta) {
         data = data.filter(m => {
           if (!m.date) return false;
@@ -3030,20 +3063,23 @@
         return;
       }
 
-      // 2. ORDENAR ALFABÉTICAMENTE POR CATEGORÍA (A -> Z)
+      // Ordenar por categoría
       data.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'es', { sensitivity: 'base' }));
-
-      const SEP = ';'; // Punto y coma para separar columnas en Excel Español
+      const SEP = ';';
       
-      // Membrete tipo plantilla
-      let csv = `REPORTE DE MOVIMIENTOS - AHORRO FAMILIAR (ORDENADO POR CATEGORÍA)\n`;
-      csv += `Familia:;${(currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio'}\n`;
+      const isPersonal = dashboardMode === 'personal';
+      const userName = (currentUserData && currentUserData.displayName) ? currentUserData.displayName : 'Personal';
+      const tituloReporte = isPersonal ? `REPORTE PERSONAL - ${userName.toUpperCase()}` : `REPORTE DE MOVIMIENTOS - AHORRO FAMILIAR`;
+      const espacioLabel = isPersonal ? `Espacio Personal:` : `Familia:`;
+      const espacioVal = isPersonal ? userName : ((currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio');
+
+      let csv = `${tituloReporte}\n`;
+      csv += `${espacioLabel};${espacioVal}\n`;
       csv += `Generado el:;${new Date().toLocaleDateString('es-ES')}\n`;
       if (exportDesde || exportHasta) {
         csv += `Rango de fechas:;${exportDesde || 'Inicio'} hasta ${exportHasta || 'Hoy'}\n`;
       }
       csv += `\n`;
-
       csv += `Categoría${SEP}Fecha${SEP}Tipo${SEP}Monto${SEP}Nota${SEP}Registrado Por\n`;
       
       data.forEach(m => {
@@ -3052,41 +3088,47 @@
         const user = String(m.userName || '').replace(/"/g, '""');
         const tipo = m.type === 'income' ? 'Ingreso' : 'Gasto';
         const montoFormatted = (parseFloat(m.amount) || 0).toFixed(2).replace('.', ',');
-        
         csv += `"${cat}"${SEP}"${m.date || ''}"${SEP}"${tipo}"${SEP}${montoFormatted}${SEP}"${note}"${SEP}"${user}"\n`;
       });
 
-      // BOM UTF-8
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a");
       const now = new Date();
       const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      const fileName = isPersonal ? `mis_finanzas_${stamp}.csv` : `ahorro_familiar_${stamp}.csv`;
       link.href = URL.createObjectURL(blob);
-      link.setAttribute("download", `ahorro_familiar_categorias_${stamp}.csv`);
+      link.setAttribute("download", fileName);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast("Excel exportado correctamente (Ordenado por categoría)");
+      showToast("Excel exportado correctamente");
     }
 
-    // ============================================
-    // EXPORTACIÓN PDF CON FILTRO DE FECHAS Y LOGO PNG
+        // ============================================
+    // EXPORTACIÓN PDF (COMPLETO: MODO PERSONAL + ORDEN ALFABÉTICO + LOGO PNG)
     // ============================================
     async function exportToPDF() {
-      showToast("Preparando PDF..."); // Pequeño aviso inicial
+      showToast("Preparando PDF...");
+
+      // 1. Filtrar si estamos en modo personal ("Mis Finanzas")
+      let baseData = movementsData;
+      if (dashboardMode === 'personal' && auth.currentUser) {
+        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
+        const myUid = auth.currentUser.uid;
+        baseData = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+      }
 
       let data = (filteredMovementsCache && Array.isArray(filteredMovementsCache) && document.getElementById('filterDateRange'))
-        ? filteredMovementsCache
-        : movementsData;
+        ? [...filteredMovementsCache]
+        : [...baseData];
 
-      // 1. FILTRAR POR FECHAS (DESDE - HASTA)
+      // 2. Filtro de Fechas Desde - Hasta
       const exportDesde = document.getElementById('exportDesde')?.value;
       const exportHasta = document.getElementById('exportHasta')?.value;
-
       if (exportDesde || exportHasta) {
         data = data.filter(m => {
           if (!m.date) return false;
-          const mDate = new Date(m.date + 'T00:00:00'); // Evita desfase de zona horaria
+          const mDate = new Date(m.date + 'T00:00:00');
           if (exportDesde) {
             const fDate = new Date(exportDesde + 'T00:00:00');
             if (mDate < fDate) return false;
@@ -3104,6 +3146,9 @@
         return;
       }
 
+      // 3. Ordenar Alfabéticamente por Categoría (A -> Z)
+      data.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'es', { sensitivity: 'base' }));
+
       let totalInc = 0;
       let totalExp = 0;
       data.forEach(m => {
@@ -3113,12 +3158,14 @@
       });
       const net = totalInc - totalExp;
 
-      const familyName = (currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio';
+      const isPersonal = dashboardMode === 'personal';
       const userName = (currentUserData && currentUserData.displayName) ? currentUserData.displayName : '';
+      const docHeaderTitle = isPersonal ? 'Mis Finanzas' : 'Ahorro Familiar';
+      const familyName = isPersonal ? `Personal: ${userName}` : ((currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio');
       const now = new Date();
       const stamp = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
 
-      // 2. CARGAR EL LOGO .PNG DINÁMICAMENTE
+      // 4. Cargar Logo PNG
       let base64Logo = null;
       try {
         base64Logo = await new Promise((resolve, reject) => {
@@ -3133,11 +3180,9 @@
             resolve(canvas.toDataURL('image/png'));
           };
           img.onerror = () => reject('Error imagen');
-          img.src = 'icon-192.png'; // <- Aquí llama a tu imagen directamente
+          img.src = 'icon-192.png';
         });
-      } catch (err) {
-        console.warn('No se pudo cargar icon-192.png localmente para el PDF', err);
-      }
+      } catch (err) {}
 
       try {
         const jspdfNS = window.jspdf || window.jsPDF;
@@ -3148,10 +3193,9 @@
         const pageW = doc.internal.pageSize.getWidth();
 
         // Encabezado marca
-        doc.setFillColor(231, 111, 81); // #E76F51
+        doc.setFillColor(231, 111, 81);
         doc.rect(0, 0, pageW, 28, 'F');
 
-        // Dibujar Logo PNG si cargó correctamente
         if (base64Logo) {
           doc.setFillColor(255, 255, 255);
           doc.setGState(new doc.GState({ opacity: 0.2 }));
@@ -3163,11 +3207,11 @@
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(18);
         doc.setFont('helvetica', 'bold');
-        doc.text('Ahorro Familiar', 32, 14); 
+        doc.text(docHeaderTitle, 32, 14); 
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
-        let subtitulo = 'Reporte de Movimientos';
-        if (exportDesde || exportHasta) subtitulo += ' (Filtrado)';
+        let subtitulo = isPersonal ? 'Reporte de Gastos Personales' : 'Reporte de Movimientos';
+        if (exportDesde || exportHasta) subtitulo += ' · Filtrado';
         doc.text(subtitulo, 32, 22);
 
         doc.setFontSize(9);
@@ -3198,9 +3242,9 @@
         }
 
         const tableBody = data.map(m => [
+          m.category || '',
           formatDate(m.date) || m.date || '',
           m.type === 'income' ? 'Ingreso' : 'Gasto',
-          m.category || '',
           formatCurrency(m.amount),
           m.note || '',
           m.userName || ''
@@ -3209,7 +3253,7 @@
         if (typeof doc.autoTable === 'function') {
           doc.autoTable({
             startY: 62,
-            head: [['Fecha', 'Tipo', 'Categoría', 'Monto', 'Nota', 'Usuario']],
+            head: [['Categoría', 'Fecha', 'Tipo', 'Monto', 'Nota', 'Usuario']],
             body: tableBody,
             styles: { fontSize: 8, cellPadding: 2.5 },
             headStyles: {
@@ -3228,19 +3272,20 @@
         doc.setTextColor(148, 163, 184);
         doc.text('Ahorro Familiar — Gestión financiera colaborativa', pageW / 2, Math.min(finalY, 290), { align: 'center' });
 
-        doc.save(`reporte_ahorro_familiar_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf`);
+        const fileName = isPersonal ? `reporte_personal_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf` : `reporte_ahorro_familiar_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf`;
+        doc.save(fileName);
         showToast("PDF generado correctamente");
         return;
       } catch (err) {
-        console.warn('Fallo jsPDF, usando fallback de impresión HTML:', err);
+        console.warn('Fallback de impresión HTML activado:', err);
       }
 
-      // 3. Fallback HTML (Si falla jsPDF, este usa la ruta de la imagen directa)
+      // Fallback HTML de Impresión
       const rows = data.map(m => `
         <tr>
+          <td><strong>${m.category || ''}</strong></td>
           <td>${formatDate(m.date) || ''}</td>
           <td>${m.type === 'income' ? 'Ingreso' : 'Gasto'}</td>
-          <td>${m.category || ''}</td>
           <td style="text-align:right">${formatCurrency(m.amount)}</td>
           <td>${m.note || ''}</td>
           <td>${m.userName || ''}</td>
@@ -3249,7 +3294,7 @@
 
       const html = `
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>Reporte Ahorro Familiar</title>
+<html><head><meta charset="UTF-8"><title>Reporte ${docHeaderTitle}</title>
 <style>
   body{font-family:system-ui,sans-serif;color:#0f172a;padding:24px}
   .head{background:#E76F51;color:#fff;padding:20px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
@@ -3270,9 +3315,9 @@
       <div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;">
         <img src="icon-192.png" style="width:24px;height:24px;border-radius:4px;">
       </div>
-      <div><h1>Ahorro Familiar</h1><p>Reporte de Movimientos${(exportDesde||exportHasta)?" (Filtrado)":""}</p></div>
+      <div><h1>${docHeaderTitle}</h1><p>Reporte de Movimientos · ${familyName}</p></div>
     </div>
-    <div style="text-align:right;font-size:12px">${stamp}<br>${familyName}</div>
+    <div style="text-align:right;font-size:12px">${stamp}<br>${userName}</div>
   </div>
   <div class="summary">
     <div class="card"><span>Ingresos</span><strong style="color:#059669">${formatCurrency(totalInc)}</strong></div>
@@ -3280,7 +3325,7 @@
     <div class="card"><span>Balance</span><strong>${formatCurrency(net)}</strong></div>
   </div>
   <table>
-    <thead><tr><th>Fecha</th><th>Tipo</th><th>Categoría</th><th>Monto</th><th>Nota</th><th>Usuario</th></tr></thead>
+    <thead><tr><th>Categoría</th><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Nota</th><th>Usuario</th></tr></thead>
     <tbody>${rows}</tbody>
   </table>
   <p class="foot">Generado por: ${userName} · ${data.length} movimiento(s)</p>
@@ -3300,6 +3345,7 @@
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
+      if (!toast) return;
       toast.innerText = msg;
       toast.classList.remove('opacity-0');
       toast.classList.add('opacity-100');
