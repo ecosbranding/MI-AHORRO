@@ -1,100 +1,16 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#14213D">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Ahorro Familiar">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" href="./icon-192.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  
-  <!-- Configuración Específica para iPhone -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Mi Ahorro">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="apple-touch-icon" sizes="152x152" href="icon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
-  <link rel="apple-touch-icon" sizes="167x167" href="icon-192.png">
-  <meta name="theme-color" content="#14213D">
-  
   <title>Ahorro Familiar - Gestión Financiera Colaborativa</title>
-  <script>
-    function generatePNGIcon(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const gradient = ctx.createLinearGradient(0, 0, size, size);
-      gradient.addColorStop(0, '#E83E8C');
-      gradient.addColorStop(1, '#c72d73');
-      ctx.fillStyle = gradient;
-      const r = size * 0.22;
-      ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.lineTo(size - r, 0);
-      ctx.quadraticCurveTo(size, 0, size, r);
-      ctx.lineTo(size, size - r);
-      ctx.quadraticCurveTo(size, size, size - r, size);
-      ctx.lineTo(r, size);
-      ctx.quadraticCurveTo(0, size, 0, size - r);
-      ctx.lineTo(0, r);
-      ctx.quadraticCurveTo(0, 0, r, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      const cx = size / 2;
-      const cy = size / 2;
-      const hSize = size * 0.28;
-      ctx.moveTo(cx, cy + hSize * 0.7);
-      ctx.bezierCurveTo(cx - hSize * 1.2, cy, cx - hSize * 1.2, cy - hSize * 0.8, cx - hSize * 0.5, cy - hSize * 0.8);
-      ctx.bezierCurveTo(cx - hSize * 0.1, cy - hSize * 0.8, cx, cy - hSize * 0.4, cx, cy - hSize * 0.4);
-      ctx.bezierCurveTo(cx, cy - hSize * 0.4, cx + hSize * 0.1, cy - hSize * 0.8, cx + hSize * 0.5, cy - hSize * 0.8);
-      ctx.bezierCurveTo(cx + hSize * 1.2, cy - hSize * 0.8, cx + hSize * 1.2, cy, cx, cy + hSize * 0.7);
-      ctx.fill();
-      return canvas.toDataURL('image/png');
-    }
-    try {
-      const icon192 = generatePNGIcon(192);
-      const icon512 = generatePNGIcon(512);
-      const manifestData = {
-        name: "Ahorro Familiar",
-        short_name: "AhorroFam",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#14213D",
-        theme_color: "#14213D",
-        icons: [
-          {
-            src: icon192,
-            sizes: "192x192",
-            type: "image/png",
-            purpose: "any maskable"
-          },
-          {
-            src: icon512,
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any maskable"
-          }
-        ]
-      };
-      const stringManifest = JSON.stringify(manifestData);
-      const blobManifest = new Blob([stringManifest], { type: 'application/json' });
-      const manifestURL = URL.createObjectURL(blobManifest);
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = manifestURL;
-      document.head.appendChild(manifestLink);
-    } catch (e) {
-      console.log("Manifest injection fallback:", e);
-    }
-  </script>
   
+  <meta name="theme-color" content="#14213D" id="theme-color-meta">
+  <link rel="apple-touch-icon" href="icon-192.png?v=2">
+  <link rel="icon" type="image/png" href="icon-192.png?v=2">
+  <link rel="manifest" id="pwa-manifest" href="./manifest.json">
+  
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -106,7 +22,6 @@
               DEFAULT: '#E83E8C',
               dark: '#c72d73',
               light: '#f272a8',
-              cream: '#FDFBF7'
             }
           }
         }
@@ -114,37 +29,86 @@
     }
   </script>
   
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- jsPDF & AutoTable CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
   <style>
+    body {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 1rem);
+    }
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 1rem);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .transition-all-custom { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.6); }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 font-sans antialiased flex flex-col min-h-screen select-none">
-  <!-- Toast Container -->
-  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[70] bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl text-sm font-medium opacity-0 pointer-events-none transition-opacity duration-300 max-w-[90vw] text-center border border-slate-700 dark:border-slate-200">
-    Notificación
+<body class="bg-slate-50 dark:bg-[#0B132B] text-slate-800 dark:text-slate-100 font-sans min-h-screen transition-colors duration-200 select-none pb-safe">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl transition-all-custom opacity-0 pointer-events-none max-w-[90vw] text-center">
+    Mensaje
   </div>
-  <!-- Pantalla de Autenticación -->
-  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-100 dark:border-slate-800 transition-all-custom">
-      <div class="text-center mb-8">
-        <div class="w-16 h-16 bg-gradient-to-br from-[#E83E8C] to-[#c72d73] rounded-2xl flex items-center justify-center mx-auto shadow-lg shadow-[#E83E8C]/30 mb-4">
-          <i data-lucide="heart-handshake" class="w-10 h-10 text-white"></i>
+
+  <!-- Modal: Guía de Instalación PWA (iOS / Escritorio) -->
+  <div id="installGuideModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60 text-center animate-in fade-in zoom-in-95 duration-200">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#E83E8C] to-[#c72d73] flex items-center justify-center text-white shadow-lg mx-auto mb-3">
+        <i data-lucide="download" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">Instalar Aplicación</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed text-left">
+        Para instalar esta aplicación en tu dispositivo y usarla sin conexión:
+      </p>
+      <div class="text-xs text-slate-600 dark:text-slate-300 text-left space-y-2 bg-slate-50 dark:bg-slate-900/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-[#E83E8C]">1.</span>
+          <span>Toca el botón <strong>Compartir</strong> (icono de cuadrado con flecha en Safari iOS) o el menú del navegador en la esquina.</span>
         </div>
-        <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Ahorro Familiar</h1>
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-[#E83E8C]">2.</span>
+          <span>Desplázate hacia abajo y selecciona <strong>"Agregar a pantalla de inicio"</strong>.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="font-bold text-[#E83E8C]">3.</span>
+          <span>Pulsa <strong>"Agregar"</strong> para tenerla siempre lista en tu teléfono.</span>
+        </div>
+      </div>
+      <button onclick="closeInstallGuideModal()" class="w-full py-3 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-800 dark:text-white font-bold text-xs rounded-xl transition-all">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-[#0B132B]">
+    <div class="bg-white dark:bg-slate-800/80 backdrop-blur-md p-6 rounded-3xl shadow-xl w-full max-w-sm border border-slate-100 dark:border-slate-700/60">
+      <div class="text-center mb-6">
+        <!-- Logo Cerdito Login -->
+        <div class="w-16 h-16 rounded-2xl overflow-hidden mx-auto mb-4 shadow-lg shadow-[#E83E8C]/30 border border-slate-700/50 flex items-center justify-center bg-[#14213D]">
+          <img src="icon-192.png?v=2" alt="Logo" class="w-full h-full object-cover">
+        </div>
+        <h1 class="text-xl font-black tracking-tight text-slate-900 dark:text-white">Ahorro Familiar</h1>
         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Gestión financiera colaborativa</p>
       </div>
-      <div class="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-2xl mb-6">
+
+      <!-- Auth Tabs -->
+      <div class="flex p-1 bg-slate-100 dark:bg-slate-900/60 rounded-2xl mb-6">
         <button id="btnTabLogin" onclick="toggleAuthMode('login')" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition-all-custom bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
           Iniciar Sesión
         </button>
@@ -152,782 +116,766 @@
           Registrarse
         </button>
       </div>
+
       <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
-        <div id="fieldDisplayName" class="hidden">
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nombre Completo</label>
+        <div id="fieldDisplayName" class="hidden space-y-1">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Nombre Completo</label>
+          <input type="text" id="authDisplayName" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none" placeholder="Ej. Juan Pérez">
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Correo Electrónico</label>
+          <input type="email" id="authEmail" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none" placeholder="nombre@correo.com">
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Contraseña</label>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
-              <i data-lucide="user" class="w-4 h-4"></i>
-            </span>
-            <input type="text" id="authDisplayName" class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white" placeholder="Ej. Carlos Pérez">
+            <input type="password" id="authPassword" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none pr-10" placeholder="••••••••">
+            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+              <i data-lucide="eye" id="iconPasswordEye" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
-        <div id="fieldRegisterOptions" class="hidden space-y-3">
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">¿Qué deseas hacer?</label>
-          <div class="grid grid-cols-2 gap-2">
+
+        <!-- Opciones de Registro -->
+        <div id="fieldRegisterOptions" class="hidden space-y-3 pt-2 border-t border-slate-100 dark:border-slate-700/60">
+          <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block">¿Cómo deseas unirte?</span>
+          <div class="grid grid-cols-2 gap-2 text-xs">
             <button type="button" id="btnTypeCreate" onclick="toggleRegisterType('create')" class="p-3 border-2 border-[#E83E8C] bg-[#E83E8C]/10 rounded-xl text-left transition-all">
-              <span class="block text-xs font-bold text-[#E83E8C]">Crear mi Espacio</span>
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Nuevo grupo familiar</span>
+              <span class="font-bold block text-slate-900 dark:text-white">Crear Grupo</span>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">Serás administrador</span>
             </button>
             <button type="button" id="btnTypeJoin" onclick="toggleRegisterType('join')" class="p-3 border border-slate-200 dark:border-slate-700 rounded-xl text-left transition-all">
-              <span class="block text-xs font-bold text-slate-700 dark:text-slate-200">Unirme a Espacio</span>
-              <span class="block text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Usar código existente</span>
+              <span class="font-bold block text-slate-900 dark:text-white">Unirme</span>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400">Tengo un código</span>
             </button>
           </div>
-        </div>
-        <div id="fieldFamilyName" class="hidden space-y-1">
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nombre o Apellido de la Familia</label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
-              <i data-lucide="users" class="w-4 h-4"></i>
-            </span>
-            <input type="text" id="authFamilyName" class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white" placeholder="Ej. Carvajal Vera o Pérez">
+
+          <div id="fieldFamilyName" class="space-y-1">
+            <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Nombre de la Familia o Grupo</label>
+            <input type="text" id="authFamilyName" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none" placeholder="Ej. Familia Carvajal">
           </div>
-          <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Se guardará como: <span class="text-[#E83E8C] font-bold">Familia [Tu Apellido]</span></p>
-        </div>
-        <div id="fieldGroupCode" class="hidden">
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Código de Invitación</label>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-400">
-              <i data-lucide="users" class="w-4 h-4"></i>
-            </span>
-            <input type="text" id="authGroupCode" class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] uppercase font-mono tracking-wider text-slate-900 dark:text-white" placeholder="Ej. FAM-8X2A">
+
+          <div id="fieldGroupCode" class="hidden space-y-1">
+            <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Código de Invitación</label>
+            <input type="text" id="authGroupCode" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs uppercase focus:ring-2 focus:ring-[#E83E8C] outline-none font-mono tracking-wider" placeholder="FAM-XXXX">
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Correo Electrónico</label>
-          <input type="email" id="authEmail" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white" placeholder="usuario@correo.com">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Contraseña</label>
-          <div class="relative">
-            <input type="password" id="authPassword" required minlength="6" class="w-full pl-4 pr-10 py-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white" placeholder="••••••••">
-            <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
-              <i id="iconPasswordEye" data-lucide="eye" class="w-4 h-4"></i>
-            </button>
-          </div>
-        </div>
-        <button type="submit" id="authSubmitBtn" class="w-full mt-2 py-3.5 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-sm rounded-xl shadow-lg shadow-[#E83E8C]/30 transition-transform active:scale-95 flex items-center justify-center gap-2">
+
+        <div id="authError" class="text-rose-500 text-xs hidden leading-tight font-medium"></div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-lg shadow-[#E83E8C]/20 transition-all-custom flex items-center justify-center gap-2">
           <span>Iniciar Sesión</span>
         </button>
       </form>
-      <div id="authError" class="hidden mt-4 p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 rounded-xl text-xs text-rose-600 dark:text-rose-400 text-center"></div>
     </div>
   </div>
-  <!-- Aplicación Principal -->
-  <div id="mainApp" class="hidden flex-1 flex flex-col min-h-screen pb-20">
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="mainApp" class="hidden">
     
-    <!-- HEADER CORREGIDO: Flex flexible para que no se deforme en Celular -->
-    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between shadow-sm">
-      <div class="flex items-center gap-3 min-w-0 flex-1">
-        <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-[#E83E8C] to-[#c72d73] flex items-center justify-center text-white shadow-md">
-          <i data-lucide="heart-handshake" class="w-5 h-5"></i>
-        </div>
-        <div class="min-w-0 flex-1">
-          <!-- Badge y Nombre ahora están alineados sin romperse -->
-          <div class="flex items-center gap-2">
-            <h2 id="headerFamilyName" class="font-bold text-sm leading-none text-slate-900 dark:text-white truncate">
-              Mi Espacio
-            </h2>
-            <span id="connectionBadge" class="hidden shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400">
-              <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span> En línea
-            </span>
+    <!-- Alerta: Miembro pendiente de aprobación -->
+    <div id="pendingWarningBanner" class="hidden bg-amber-500 text-slate-950 px-4 py-2 text-center text-xs font-bold flex items-center justify-center gap-2">
+      <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+      <span>Tu cuenta está pendiente de aprobación por el administrador de la familia.</span>
+    </div>
+
+    <!-- HEADER / APP BAR -->
+    <header class="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800 px-4 py-3">
+      <div class="max-w-lg mx-auto flex items-center justify-between">
+        
+        <div class="flex items-center gap-2.5">
+          <!-- Logo Cerdito Header -->
+          <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 shadow-md shadow-[#E83E8C]/20 border border-slate-700/50 flex items-center justify-center bg-[#14213D]">
+            <img src="icon-192.png?v=2" alt="Logo" class="w-full h-full object-cover">
           </div>
-          <span id="headerUserName" class="text-[11px] text-slate-500 dark:text-slate-400 leading-none block truncate mt-1">Cargando...</span>
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 id="headerFamilyName" class="font-bold text-sm text-slate-900 dark:text-white leading-tight">Mi Espacio</h2>
+              <span id="connectionBadge" class="hidden shrink-0 items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-current animate-pulse"></span> En línea
+              </span>
+            </div>
+            <p id="headerUserName" class="text-[11px] text-slate-400 leading-tight mt-0.5">Cargando...</p>
+          </div>
         </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnInstallPWAHeader" onclick="triggerPWAInstall()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-[#E83E8C] hover:bg-[#E83E8C]/10 transition-colors" title="Instalar Aplicación">
-          <i data-lucide="download" class="w-5 h-5"></i>
-        </button>
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
-          <i id="themeIcon" data-lucide="moon" class="w-5 h-5"></i>
-        </button>
-        <button onclick="handleLogout()" class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition-colors" title="Cerrar Sesión">
-          <i data-lucide="log-out" class="w-5 h-5"></i>
-        </button>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Botón Instalar App en Header -->
+          <button id="btnInstallPWAHeader" onclick="triggerPWAInstall()" style="display: none;" title="Instalar App" class="p-2 text-slate-500 hover:text-[#E83E8C] dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <!-- Alternar Tema -->
+          <button onclick="toggleTheme()" class="p-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all">
+            <i data-lucide="moon" id="themeIcon" class="w-4 h-4"></i>
+          </button>
+          <!-- Cerrar Sesión -->
+          <button onclick="handleLogout()" class="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl transition-all">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+
       </div>
     </header>
-    <!-- Banner Miembro Pendiente de Aprobación -->
-    <div id="pendingWarningBanner" class="hidden bg-amber-500 text-slate-950 px-4 py-3 text-xs font-bold flex items-center justify-between shadow-md">
-      <div class="flex items-center gap-2">
-        <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
-        <span>Tu solicitud para unirte al espacio está pendiente de aprobación.</span>
+
+    <!-- CONTENIDO PRINCIPAL SCROLLABLE -->
+    <main class="max-w-lg mx-auto p-4 pb-24 space-y-4">
+
+      <!-- BANNER INSTALACIÓN PWA -->
+      <div id="pwaInstallBanner" style="display: none;" class="p-3.5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Logo Cerdito Banner PWA -->
+          <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0 shadow-md shadow-[#E83E8C]/20 border border-slate-700/50 flex items-center justify-center bg-[#14213D]">
+            <img src="icon-192.png?v=2" alt="Logo" class="w-full h-full object-cover">
+          </div>
+          <div>
+            <h4 class="font-bold text-xs text-slate-900 dark:text-white">Instalar Aplicación</h4>
+            <p class="text-[11px] text-slate-400">Acceso rápido en tu pantalla de inicio</p>
+          </div>
+        </div>
+        <button onclick="triggerPWAInstall()" class="px-3.5 py-1.5 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1.5 shrink-0">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Instalar</span>
+        </button>
       </div>
-    </div>
-    <!-- Navegación Inferior Móvil / Superior Escritorio -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 flex justify-around items-center overflow-x-auto no-scrollbar shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] dark:shadow-none">
-      <button onclick="showSection('secResumen')" id="navResumen" class="nav-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-[#E83E8C] font-semibold text-[10px] transition-colors shrink-0">
-        <i data-lucide="layout-dashboard" class="w-5 h-5"></i><span class="mt-0.5">Inicio</span>
-      </button>
-      <button onclick="showSection('secMovimientos')" id="navMovimientos" class="nav-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-400 font-semibold text-[10px] transition-colors shrink-0">
-        <i data-lucide="arrow-left-right" class="w-5 h-5"></i><span class="mt-0.5">Movs</span>
-      </button>
-      <button onclick="showSection('secHistorial')" id="navHistorial" class="nav-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-400 font-semibold text-[10px] transition-colors shrink-0">
-        <i data-lucide="calendar-days" class="w-5 h-5"></i><span class="mt-0.5">Historial</span>
-      </button>
-      <button onclick="showSection('secMetas')" id="navMetas" class="nav-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-400 font-semibold text-[10px] transition-colors shrink-0">
-        <i data-lucide="target" class="w-5 h-5"></i><span class="mt-0.5">Metas</span>
-      </button>
-      <button onclick="showSection('secPresupuestos')" id="navPresupuestos" class="nav-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-400 font-semibold text-[10px] transition-colors shrink-0">
-        <i data-lucide="pie-chart" class="w-5 h-5"></i><span class="mt-0.5">Presup</span>
-      </button>
-      <button onclick="showSection('secRecurrentes')" id="navRecurrentes" class="nav-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-400 font-semibold text-[10px] transition-colors shrink-0">
-        <i data-lucide="repeat" class="w-5 h-5"></i><span class="mt-0.5">Recurr</span>
-      </button>
-      <button onclick="showSection('secEspacio')" id="navEspacio" class="nav-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-400 font-semibold text-[10px] transition-colors shrink-0">
-        <i data-lucide="users" class="w-5 h-5"></i><span class="mt-0.5">Espacio</span>
-      </button>
-      <button onclick="showSection('secPerfil')" id="navPerfil" class="nav-btn flex flex-col items-center py-1 px-2.5 rounded-xl text-slate-400 font-semibold text-[10px] transition-colors shrink-0">
-        <i data-lucide="user" class="w-5 h-5"></i><span class="mt-0.5">Perfil</span>
-      </button>
-    </nav>
-    <!-- Contenido Principal -->
-    <main class="flex-1 p-4 max-w-4xl w-full mx-auto space-y-6">
-      <!-- SECCIÓN 1: RESUMEN / INICIO -->
-      <section id="secResumen" class="space-y-6">
-        <div id="pwaInstallBanner" class="p-3.5 bg-slate-800/90 dark:bg-slate-800/90 border border-slate-700/80 rounded-2xl flex items-center justify-between shadow-lg backdrop-blur-sm">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-[#E83E8C] flex items-center justify-center shrink-0 shadow-md">
-              <i data-lucide="heart-handshake" class="w-6 h-6 text-white"></i>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-white leading-tight">Instalar Aplicación</p>
-              <p class="text-[11px] text-slate-300 leading-tight mt-0.5">Acceso rápido en tu pantalla de inicio</p>
-            </div>
-          </div>
-          <button onclick="triggerPWAInstall()" class="px-3.5 py-2 bg-[#E83E8C] hover:bg-[#d0337c] text-white text-xs font-semibold rounded-xl shadow flex items-center gap-1.5 shrink-0 transition-transform active:scale-95">
-            <i data-lucide="download" class="w-4 h-4"></i><span>Instalar</span>
-          </button>
-        </div>
-        <div class="flex bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl mb-4 border border-slate-200/60 dark:border-slate-700/60 shadow-inner">
-          <button type="button" id="btnModeFamily" onclick="setDashboardMode('family')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-700 text-[#E83E8C] shadow-sm flex items-center justify-center gap-1.5">
-            <i data-lucide="users" class="w-4 h-4"></i> Familia
-          </button>
-          <button type="button" id="btnModePersonal" onclick="setDashboardMode('personal')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5">
-            <i data-lucide="user" class="w-4 h-4"></i> Mis Finanzas
-          </button>
-        </div>
-        
-        <!-- TARJETAS CORREGIDAS: Misma altura y grid-cols-2 en móvil -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md flex flex-col justify-between min-h-[90px]">
-            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-              <span class="text-xs font-semibold">Ingresos Totales</span>
-              <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-500 flex items-center justify-center">
-                <i data-lucide="trending-up" class="w-4 h-4"></i>
-              </div>
-            </div>
-            <p id="totalIncomesDisplay" class="text-xl font-bold text-emerald-600 dark:text-emerald-400">$0.00</p>
-          </div>
-          <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md flex flex-col justify-between min-h-[90px]">
-            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-              <span class="text-xs font-semibold">Gastos Totales</span>
-              <div class="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-500 flex items-center justify-center">
-                <i data-lucide="trending-down" class="w-4 h-4"></i>
-              </div>
-            </div>
-            <p id="totalExpensesDisplay" class="text-xl font-bold text-rose-600 dark:text-rose-400">$0.00</p>
-          </div>
-          <div class="col-span-2 sm:col-span-1 bg-gradient-to-br from-[#E83E8C] to-[#c72d73] p-4 rounded-2xl border-0 shadow-lg shadow-[#E83E8C]/20 flex flex-col justify-between min-h-[90px]">
-            <div class="flex items-center justify-between text-white/80 mb-2">
-              <span class="text-xs font-semibold">Balance Neto</span>
-              <div class="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center">
-                <i data-lucide="heart-handshake" class="w-4 h-4"></i>
-              </div>
-            </div>
-            <p id="netBalanceDisplay" class="text-xl font-bold text-white">$0.00</p>
-          </div>
-        </div>
-        <div id="smartAlertsContainer" class="space-y-2 hidden"></div>
+
+      <!-- SELECTOR DE VISTA: FAMILIAR / PERSONAL -->
+      <div class="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/50 dark:border-slate-700/40">
+        <button id="btnModeFamily" onclick="setDashboardMode('family')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-700 text-[#E83E8C] shadow-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Familia</span>
+        </button>
+        <button id="btnModePersonal" onclick="setDashboardMode('personal')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5">
+          <i data-lucide="user" class="w-4 h-4"></i>
+          <span>Mis Finanzas</span>
+        </button>
+      </div>
+
+      <!-- SECCIÓN 1: RESUMEN / DASHBOARD -->
+      <section id="secResumen" class="space-y-4">
+        <!-- Tarjetas de Balance -->
         <div class="grid grid-cols-2 gap-3">
-          <button onclick="openMovementModal('income')" class="p-3.5 bg-gradient-to-r from-emerald-500 to-emerald-400 hover:opacity-90 text-white font-bold rounded-2xl shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 transition-transform active:scale-95 text-xs sm:text-sm">
-            <i data-lucide="plus" class="w-4 h-4"></i><span>Nuevo Ingreso</span>
-          </button>
-          <button onclick="openMovementModal('expense')" class="p-3.5 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold rounded-2xl shadow-md shadow-[#E83E8C]/20 flex items-center justify-center gap-2 transition-transform active:scale-95 text-xs sm:text-sm">
-            <i data-lucide="plus" class="w-4 h-4"></i><span>Nuevo Gasto</span>
-          </button>
-        </div>
-        <div id="homeRecurringSection" class="hidden bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i data-lucide="repeat" class="w-4 h-4 text-[#E83E8C]"></i>
-              <span>Pagos Recurrentes Rápidos</span>
-            </h3>
-            <button onclick="showSection('secRecurrentes')" class="text-xs font-semibold text-[#E83E8C] hover:underline">Ver todos</button>
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md">
+            <div class="flex items-center justify-between text-slate-400 mb-1">
+              <span class="text-xs font-semibold">Ingresos Totales</span>
+              <div class="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-500">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+            <h3 id="totalIncomesDisplay" class="text-base font-black text-emerald-600 dark:text-emerald-400 tracking-tight">$0.00</h3>
           </div>
-          <div id="homeRecurringList" class="space-y-3"></div>
+
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md">
+            <div class="flex items-center justify-between text-slate-400 mb-1">
+              <span class="text-xs font-semibold">Gastos Totales</span>
+              <div class="w-6 h-6 rounded-full bg-rose-50 dark:bg-rose-950/40 flex items-center justify-center text-rose-500">
+                <i data-lucide="trending-down" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+            <h3 id="totalExpensesDisplay" class="text-base font-black text-rose-500 tracking-tight">$0.00</h3>
+          </div>
+
+          <div class="col-span-2 bg-gradient-to-br from-[#E83E8C] to-[#c72d73] p-4 rounded-2xl text-white shadow-lg shadow-[#E83E8C]/20 relative overflow-hidden flex flex-col justify-between">
+            <div class="flex items-center justify-between opacity-80">
+              <span class="text-xs font-semibold">Balance Neto</span>
+              <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                <i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i>
+              </div>
+            </div>
+            <h2 id="netBalanceDisplay" class="text-2xl font-black mt-2 tracking-tight">$0.00</h2>
+          </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md">
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+
+        <!-- Alertas Inteligentes -->
+        <div id="smartAlertsContainer" class="space-y-2 hidden"></div>
+
+        <!-- Botones de Acción Rápida -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openMovementModal('income')" class="flex items-center justify-center gap-2 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-2xl shadow-sm transition-all active:scale-95">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Nuevo Ingreso</span>
+          </button>
+          <button onclick="openMovementModal('expense')" class="flex items-center justify-center gap-2 py-3 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-xs rounded-2xl shadow-sm transition-all active:scale-95">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Nuevo Gasto</span>
+          </button>
+        </div>
+
+        <!-- Gastos Recurrentes en Inicio -->
+        <div id="homeRecurringSection" class="hidden bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <i data-lucide="repeat" class="w-4 h-4 text-[#E83E8C]"></i>
+              <span>Pagos Recurrentes Próximos</span>
+            </h4>
+            <button onclick="showSection('secRecurrentes')" class="text-[11px] font-bold text-[#E83E8C] hover:underline">Ver todos</button>
+          </div>
+          <div id="homeRecurringList" class="space-y-2"></div>
+        </div>
+
+        <!-- Gráficos de Distribución -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Gráfico por Miembro -->
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-2">
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
               <i data-lucide="pie-chart" class="w-4 h-4 text-[#E83E8C]"></i>
               <span>Gastos por Miembro</span>
-            </h3>
-            <div class="relative h-56 w-full flex items-center justify-center">
+            </h4>
+            <div class="h-44 relative flex items-center justify-center">
               <canvas id="memberExpenseChart"></canvas>
             </div>
           </div>
-          
-          <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md">
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+          <!-- Gráfico por Categoría -->
+          <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-2">
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
               <i data-lucide="donut" class="w-4 h-4 text-[#E83E8C]"></i>
               <span>Gastos por Categoría</span>
-            </h3>
-            <div class="relative h-56 w-full flex items-center justify-center">
+            </h4>
+            <div class="h-44 relative flex items-center justify-center">
               <canvas id="categoryExpenseChart"></canvas>
             </div>
           </div>
         </div>
-        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <i data-lucide="clock" class="w-4 h-4 text-[#E83E8C]"></i>
-              <span>Movimientos Recientes</span>
-            </h3>
-            <button onclick="showSection('secMovimientos')" class="text-xs font-semibold text-[#E83E8C] hover:underline">Ver todos</button>
+
+        <!-- Actividad Reciente -->
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white">Movimientos Recientes</h4>
+            <button onclick="showSection('secMovimientos')" class="text-[11px] font-bold text-[#E83E8C] hover:underline">Ver todos</button>
           </div>
-          <div id="recentMovementsList" class="space-y-3">
-            <p class="text-xs text-slate-400 text-center py-4">No hay movimientos registrados.</p>
+          <div id="recentMovementsList" class="space-y-2">
+            <p class="text-xs text-slate-400 text-center py-4">Cargando...</p>
           </div>
         </div>
       </section>
-     <!-- SECCIÓN 2: MOVIMIENTOS -->
-      <section id="secMovimientos" class="hidden space-y-4">
-        <!-- Encabezado y botón Agregar -->
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Historial de Movimientos</h2>
-          
-          <button onclick="openMovementModal('expense')" class="px-3 py-2 bg-[#E83E8C] hover:bg-[#d0337c] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">Agregar</span>
-          </button>
-        </div>
-        <!-- Barra de Filtros de Exportación -->
-        <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-wrap justify-between items-center gap-3">
-          <div class="flex items-center gap-2">
-            <div class="flex flex-col">
-              <span class="text-[10px] font-bold text-slate-500 uppercase ml-1">Desde</span>
-              <input type="date" id="exportDesde" class="p-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 outline-none">
-            </div>
-            <div class="flex flex-col">
-              <span class="text-[10px] font-bold text-slate-500 uppercase ml-1">Hasta</span>
-              <input type="date" id="exportHasta" class="p-1.5 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-200 outline-none">
-            </div>
-          </div>
-          
-          <div class="flex items-center gap-2">
-            <button onclick="exportToCSV()" class="p-2 bg-white dark:bg-slate-700 hover:bg-slate-200 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs flex items-center shadow-sm" title="Exportar Excel/CSV">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-green-600"></i>
-            </button>
-            <button onclick="exportToPDF()" class="p-2 bg-white dark:bg-slate-700 hover:bg-slate-200 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-xl text-xs flex items-center shadow-sm" title="Imprimir PDF">
-              <i data-lucide="printer" class="w-4 h-4 text-red-500"></i>
-            </button>
-          </div>
-        </div>
+
+      <!-- SECCIÓN 2: MOVIMIENTOS COMPLETOS -->
+      <section id="secMovimientos" class="hidden space-y-3">
         <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-              <i data-lucide="search" class="w-4 h-4"></i>
-            </span>
-            <input type="text" id="searchInput" oninput="filterMovements()" placeholder="Buscar por nota o usuario..." class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+            <input type="text" id="searchInput" oninput="filterMovements()" placeholder="Buscar por nota o usuario..." class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
           </div>
-          
-          <div class="grid grid-cols-2 gap-2">
-            <select id="filterType" onchange="filterMovements()" class="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white appearance-none">
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <select id="filterType" onchange="filterMovements()" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold focus:ring-2 focus:ring-[#E83E8C] outline-none">
               <option value="all">Todos los tipos</option>
-              <option value="income">Ingresos</option>
-              <option value="expense">Gastos</option>
+              <option value="income">Solo Ingresos</option>
+              <option value="expense">Solo Gastos</option>
             </select>
-            <select id="filterCategory" onchange="filterMovements()" class="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white appearance-none">
+            <select id="filterCategory" onchange="filterMovements()" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold focus:ring-2 focus:ring-[#E83E8C] outline-none">
               <option value="all">Todas las categorías</option>
             </select>
           </div>
-          <div class="grid grid-cols-1 gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
-            <select id="filterDateRange" onchange="toggleCustomDateInputs(); filterMovements()" class="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white appearance-none w-full">
-              <option value="all">Todas las fechas</option>
-              <option value="thisMonth" selected>Este Mes</option>
-              <option value="lastMonth">Mes Anterior</option>
-              <option value="thisYear">Este Año</option>
-              <option value="custom">Rango Personalizado...</option>
-            </select>
-          </div>
-          <div id="customDateRangeDiv" class="hidden grid grid-cols-2 gap-2 mt-2">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500 mb-1">Desde</label>
-              <input type="date" id="filterDateStart" onchange="filterMovements()" class="w-full px-2 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white">
+
+          <div class="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-700/40">
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-bold text-slate-500 shrink-0">Período:</label>
+              <select id="filterDateRange" onchange="toggleCustomDateInputs(); filterMovements();" class="flex-1 px-2.5 py-1.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-700 dark:text-slate-200 font-semibold focus:ring-2 focus:ring-[#E83E8C] outline-none">
+                <option value="all">Histórico completo</option>
+                <option value="thisMonth">Este mes</option>
+                <option value="lastMonth">Mes anterior</option>
+                <option value="thisYear">Este año</option>
+                <option value="custom">Rango personalizado...</option>
+              </select>
             </div>
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500 mb-1">Hasta</label>
-              <input type="date" id="filterDateEnd" onchange="filterMovements()" class="w-full px-2 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white">
+            
+            <div id="customDateRangeDiv" class="hidden grid grid-cols-2 gap-2 text-[11px]">
+              <div>
+                <span class="text-slate-400 block mb-0.5">Desde:</span>
+                <input type="date" id="filterDateStart" onchange="filterMovements()" class="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold">
+              </div>
+              <div>
+                <span class="text-slate-400 block mb-0.5">Hasta:</span>
+                <input type="date" id="filterDateEnd" onchange="filterMovements()" class="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold">
+              </div>
+            </div>
+          </div>
+
+          <!-- Rango exclusivo para exportación -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-700/40 space-y-2">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Rango para Descarga (PDF / Excel)</span>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div>
+                <span class="text-slate-400 block mb-0.5 text-[10px]">Desde:</span>
+                <input type="date" id="exportDesde" class="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold">
+              </div>
+              <div>
+                <span class="text-slate-400 block mb-0.5 text-[10px]">Hasta:</span>
+                <input type="date" id="exportHasta" class="w-full px-2 py-1.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold">
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="exportToCSV()" class="flex-1 py-2 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-600 dark:text-emerald-400 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <span>Descargar Excel</span>
+              </button>
+              <button onclick="exportToPDF()" class="flex-1 py-2 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 dark:text-rose-400 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                <span>Descargar PDF</span>
+              </button>
             </div>
           </div>
         </div>
-        <div id="fullMovementsList" class="space-y-3">
-          <p class="text-xs text-slate-400 text-center py-6">Cargando movimientos...</p>
-        </div>
+
+        <div id="fullMovementsList" class="space-y-2"></div>
       </section>
-      <!-- SECCIÓN: HISTORIAL MES A MES -->
-      <section id="secHistorial" class="hidden space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">Historial Mensual</h2>
-          <button onclick="renderMonthlyHistory()" class="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-xl shadow-sm" title="Actualizar">
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          </button>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 -mt-2">
-          Resumen de ingresos, gastos y balance por cada mes.
-        </p>
-        <!-- Totales generales de todo el historial -->
-        <div class="grid grid-cols-3 gap-2">
-          <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm text-center">
-            <p class="text-[10px] font-bold text-slate-400 uppercase">Ingresos</p>
-            <p id="histTotalIngresos" class="text-sm font-bold text-emerald-600 mt-1">$0.00</p>
-          </div>
-          <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm text-center">
-            <p class="text-[10px] font-bold text-slate-400 uppercase">Gastos</p>
-            <p id="histTotalGastos" class="text-sm font-bold text-rose-600 mt-1">$0.00</p>
-          </div>
-          <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-sm text-center">
-            <p class="text-[10px] font-bold text-slate-400 uppercase">Balance</p>
-            <p id="histTotalBalance" class="text-sm font-bold text-slate-800 dark:text-white mt-1">$0.00</p>
+
+      <!-- SECCIÓN 3: HISTORIAL MENSUAL -->
+      <section id="secHistorial" class="hidden space-y-3">
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Resumen General Acumulado</h3>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
+              <span class="text-[10px] text-slate-400 block font-semibold">Ingresos</span>
+              <span id="histTotalIngresos" class="text-xs font-bold text-emerald-600">$0.00</span>
+            </div>
+            <div class="p-2 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
+              <span class="text-[10px] text-slate-400 block font-semibold">Gastos</span>
+              <span id="histTotalGastos" class="text-xs font-bold text-rose-600">$0.00</span>
+            </div>
+            <div class="p-2 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800">
+              <span class="text-[10px] text-slate-400 block font-semibold">Balance</span>
+              <span id="histTotalBalance" class="text-xs font-bold text-slate-900 dark:text-white">$0.00</span>
+            </div>
           </div>
         </div>
-        <!-- Lista de meses -->
-        <div id="monthlyHistoryList" class="space-y-3">
-          <p class="text-xs text-slate-400 text-center py-6">Cargando historial...</p>
-        </div>
+        <div id="monthlyHistoryList" class="space-y-3"></div>
       </section>
-      <!-- SECCIÓN 3: METAS DE AHORRO -->
+
+      <!-- SECCIÓN 4: METAS DE AHORRO -->
       <section id="secMetas" class="hidden space-y-4">
         <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Metas de Ahorro</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Proyectos futuros y ahorros compartidos</p>
-          </div>
-          <button onclick="openGoalModal()" class="px-3 py-2 bg-[#E83E8C] hover:bg-[#d0337c] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow">
-            <i data-lucide="plus" class="w-4 h-4"></i><span>Nueva Meta</span>
+          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Metas Grupales</h3>
+          <button onclick="openGoalModal()" class="px-3 py-1.5 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Nueva Meta</span>
           </button>
         </div>
-        <div id="goalsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <p class="text-xs text-slate-400 text-center py-6 col-span-2">No hay metas configuradas.</p>
-        </div>
+        <div id="goalsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
-      <!-- SECCIÓN 4: PRESUPUESTOS MENSUALES -->
+
+      <!-- SECCIÓN 5: PRESUPUESTOS MENSUALES -->
       <section id="secPresupuestos" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Presupuestos Mensuales</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Límites de gasto por categoría</p>
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Límites de Presupuesto</h3>
+            <p class="text-[11px] text-slate-400">Control de gastos por categoría en el mes actual</p>
           </div>
-          <button onclick="openBudgetModal()" class="px-3 py-2 bg-[#E83E8C] hover:bg-[#d0337c] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow">
-            <i data-lucide="plus" class="w-4 h-4"></i><span>Definir Limite</span>
+          <button onclick="openBudgetModal()" class="px-3 py-1.5 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1 shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Definir Límite</span>
           </button>
         </div>
-        <div id="budgetsList" class="space-y-3">
-          <p class="text-xs text-slate-400 text-center py-6">No hay presupuestos definidos.</p>
-        </div>
+        <div id="budgetsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </section>
-      <!-- SECCIÓN 5: GASTOS RECURRENTES -->
+
+      <!-- SECCIÓN 6: GASTOS RECURRENTES -->
       <section id="secRecurrentes" class="hidden space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Gastos Recurrentes</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Pagos fijos y suscripciones</p>
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Gastos Recurrentes</h3>
+            <p class="text-[11px] text-slate-400">Servicios y suscripciones fijas</p>
           </div>
-          <button onclick="openRecurringModal()" class="px-3 py-2 bg-[#E83E8C] hover:bg-[#d0337c] text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow">
-            <i data-lucide="plus" class="w-4 h-4"></i><span>Nuevo Recurrente</span>
+          <button onclick="openRecurringModal()" class="px-3 py-1.5 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1 shrink-0">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Nuevo Recurrente</span>
           </button>
         </div>
-        <div id="recurringList" class="space-y-3">
-          <p class="text-xs text-slate-400 text-center py-6">No hay gastos recurrentes registrados.</p>
-        </div>
+        <div id="recurringList" class="space-y-2"></div>
       </section>
-      <!-- SECCIÓN 6: MI ESPACIO / GRUPO -->
-      <section id="secEspacio" class="hidden space-y-6">
-        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-4">
-            <div>
-              <h3 id="spaceTitle" class="text-lg font-bold text-slate-900 dark:text-white">Mi Espacio</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Administra los integrantes de tu grupo</p>
+
+      <!-- SECCIÓN 7: ESPACIO FAMILIAR -->
+      <section id="secEspacio" class="hidden space-y-4">
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h3 id="spaceTitle" class="font-bold text-sm text-slate-900 dark:text-white">Mi Espacio</h3>
+              <button id="btnRenameFamily" onclick="openEditFamilyModal()" class="hidden text-slate-400 hover:text-[#E83E8C] p-1 transition-colors" title="Renombrar Espacio">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            <button id="btnRenameFamily" onclick="openEditFamilyModal()" class="p-2 text-slate-400 hover:text-[#E83E8C] transition-colors" title="Renombrar grupo">
-              <i data-lucide="pencil" class="w-4 h-4"></i>
-            </button>
+            <span class="text-[10px] bg-[#E83E8C]/10 text-[#E83E8C] font-bold px-2 py-0.5 rounded-full">Código de Grupo</span>
           </div>
-          <div class="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl flex items-center justify-between">
-            <div>
-              <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Código de Invitación</span>
-              <span id="famCodeDisplay" class="text-lg font-mono font-bold text-[#E83E8C] tracking-widest">----</span>
+
+          <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+            <span id="famCodeDisplay" class="font-mono font-bold tracking-widest text-slate-800 dark:text-slate-200 text-sm">----</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="copyFamilyCode()" class="px-2.5 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-lg text-xs font-bold transition-colors">
+                Copiar
+              </button>
+              <button onclick="shareViaWhatsApp()" class="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 transition-colors">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                <span>Invitar</span>
+              </button>
             </div>
-            <button onclick="copyFamilyCode()" class="px-3 py-2 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">
-              Copiar
-            </button>
           </div>
-          <button onclick="shareViaWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg flex items-center justify-center gap-2.5 transition-transform active:scale-95 text-base">
-            <svg class="w-6 h-6 shrink-0 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414zM12.004 2.003c-5.512 0-9.991 4.478-9.991 9.991 0 1.762.459 3.477 1.332 4.99l-1.415 5.17 5.293-1.388c1.458.795 3.107 1.218 4.781 1.218 5.513 0 9.991-4.478 9.991-9.991 0-5.513-4.478-9.991-9.991-9.991zm0 18.234c-1.503 0-2.977-.403-4.265-1.167l-.306-.181-3.167.83.845-3.088-.198-.316c-.841-1.338-1.286-2.885-1.286-4.47 0-4.542 3.696-8.238 8.238-8.238 4.541 0 8.237 3.696 8.237 8.238 0 4.542-3.696 8.237-8.238 8.237z"/>
-            </svg>
-            <span>Invitar por WhatsApp</span>
-          </button>
         </div>
-        <div id="pendingSection" class="hidden bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
-            <span>Solicitudes Pendientes</span>
-          </h3>
+
+        <!-- Solicitudes pendientes (Solo admins) -->
+        <div id="pendingSection" class="hidden bg-white dark:bg-slate-800 p-4 rounded-2xl border border-amber-200 dark:border-amber-800 shadow-md space-y-3">
+          <h4 class="font-bold text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            <span>Solicitudes de Ingreso Pendientes</span>
+          </h4>
           <div id="pendingContainer" class="space-y-2"></div>
         </div>
-        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <i data-lucide="users" class="w-4 h-4 text-[#E83E8C]"></i>
-            <span>Integrantes Activos</span>
-          </h3>
+
+        <!-- Lista de Integrantes -->
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
+          <h4 class="font-bold text-xs text-slate-900 dark:text-white">Integrantes del Grupo</h4>
           <div id="membersList" class="space-y-2"></div>
         </div>
       </section>
-      <!-- SECCIÓN 7: MI PERFIL -->
+
+      <!-- SECCIÓN 8: PERFIL DE USUARIO -->
       <section id="secPerfil" class="hidden space-y-4">
-        <div class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-5">
-          <div class="flex items-center gap-4">
-            <div class="relative">
-              <div id="profileAvatar" class="w-16 h-16 rounded-full bg-[#E83E8C] text-white text-xl font-bold flex items-center justify-center overflow-hidden shadow-md">
-                ?
-              </div>
-              <label class="absolute bottom-0 right-0 p-1.5 bg-slate-900 text-white rounded-full cursor-pointer hover:bg-slate-700 shadow">
-                <i data-lucide="pencil" class="w-3 h-3"></i>
-                <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
-              </label>
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md text-center space-y-3">
+          <div class="relative w-20 h-20 mx-auto">
+            <div id="profileAvatar" class="w-20 h-20 rounded-full bg-[#E83E8C] text-white font-black text-2xl flex items-center justify-center overflow-hidden border-2 border-white dark:border-slate-700 shadow-md">
+              U
             </div>
-            <div>
-              <h3 id="profileNameDisplay" class="font-bold text-slate-900 dark:text-white text-base">Cargando...</h3>
-              <p id="profileEmailDisplay" class="text-xs text-slate-500 dark:text-slate-400">...</p>
-              <span id="profileRoleBadge" class="inline-block mt-1 px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-[10px] font-semibold uppercase">MIEMBRO</span>
-            </div>
+            <label class="absolute bottom-0 right-0 p-1.5 bg-slate-900 text-white rounded-full cursor-pointer hover:bg-slate-800 transition-colors shadow">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden">
+            </label>
           </div>
-          <form onsubmit="handleUpdateProfileName(event)" class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-700/60">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Actualizar Nombre</label>
-            <div class="flex gap-2">
-              <input type="text" id="profileNameInput" class="flex-1 px-3.5 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white">
-              <button type="submit" class="px-4 py-2 bg-[#E83E8C] hover:bg-[#d0337c] text-white text-xs font-bold rounded-xl shadow transition-transform active:scale-95">
-                Guardar
-              </button>
-            </div>
+
+          <div>
+            <h3 id="profileNameDisplay" class="font-bold text-base text-slate-900 dark:text-white leading-tight">Usuario</h3>
+            <p id="profileEmailDisplay" class="text-xs text-slate-400 mt-0.5">correo@ejemplo.com</p>
+            <span id="profileRoleBadge" class="inline-block mt-2 px-2.5 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full text-[10px] font-bold tracking-wider">MIEMBRO</span>
+          </div>
+
+          <form onsubmit="handleUpdateProfileName(event)" class="pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center gap-2">
+            <input type="text" id="profileNameInput" placeholder="Tu nombre..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
+            <button type="submit" class="px-3.5 py-2 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl transition-all">Guardar</button>
           </form>
-          <!-- ACCIONES Y COPIAS DE SEGURIDAD -->
-          <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-700/60">
-            <!-- COPIA DE SEGURIDAD (RESPALDO Y RESTAURAR) -->
-            <button onclick="exportFullBackup()" class="w-full py-3 px-4 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 text-indigo-600 dark:text-indigo-300 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors border border-indigo-100 dark:border-indigo-900/50">
-              <i data-lucide="shield-check" class="w-4 h-4 text-indigo-500"></i>
-              <span>Descargar Copia de Seguridad (JSON)</span>
-            </button>
-            <button onclick="triggerImportBackup()" class="w-full py-3 px-4 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors border border-emerald-100 dark:border-emerald-900/50">
-              <i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-500"></i>
-              <span>Restaurar Copia de Seguridad</span>
-            </button>
-            <input type="file" id="inputBackupFile" accept=".json" class="hidden" onchange="importFullBackup(event)">
-            <!-- OTROS BOTONES -->
-            <button id="btnInstallPWAProfile" onclick="triggerPWAInstall()" class="w-full py-3 px-4 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
-              <i data-lucide="download" class="w-4 h-4 text-[#E83E8C]"></i>
-              <span>Instalar Aplicación PWA</span>
-            </button>
-            <button onclick="exportToCSV()" class="w-full py-3 px-4 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-500"></i>
-              <span>Exportar Historial a Excel</span>
-            </button>
-            <button onclick="exportToPDF()" class="w-full py-3 px-4 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
-              <i data-lucide="printer" class="w-4 h-4 text-sky-500"></i>
-              <span>Imprimir Reporte PDF</span>
-            </button>
-            <button onclick="handleDeleteAccount()" class="w-full py-3 px-4 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 text-rose-600 dark:text-rose-400 font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
-              <i data-lucide="user-x" class="w-4 h-4"></i>
-              <span>Eliminar mi Cuenta</span>
-            </button>
+        </div>
+
+        <!-- Botón Instalar PWA en Perfil -->
+        <div id="btnInstallPWAProfile" style="display: none;" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md flex items-center justify-between">
+          <div>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-white">Instalar en tu teléfono</h4>
+            <p class="text-[11px] text-slate-400">Funciona sin internet y carga al instante</p>
           </div>
+          <button onclick="triggerPWAInstall()" class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-800 dark:text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Instalar</span>
+          </button>
+        </div>
+
+        <!-- Copias de Seguridad (Backup) -->
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
+          <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+            <i data-lucide="database" class="w-4 h-4 text-[#E83E8C]"></i>
+            <span>Copia de Seguridad y Restauración</span>
+          </h4>
+          <p class="text-[11px] text-slate-400">Exporta o recupera toda tu información en un archivo JSON seguro.</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportFullBackup()" class="w-full py-2.5 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+              <span>Descargar Copia</span>
+            </button>
+            <button onclick="triggerImportBackup()" class="w-full py-2.5 bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+              <span>Restaurar Copia</span>
+            </button>
+            <input type="file" id="inputBackupFile" accept=".json" onchange="importFullBackup(event)" class="hidden">
+          </div>
+        </div>
+
+        <!-- Zona de Peligro: Eliminar Cuenta -->
+        <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-rose-200 dark:border-rose-900/40 shadow-md space-y-2">
+          <h4 class="text-xs font-bold text-rose-500">Zona de Peligro</h4>
+          <p class="text-[11px] text-slate-400 leading-tight">Al eliminar tu cuenta saldrás del grupo y perderás el acceso a tus registros.</p>
+          <button onclick="handleDeleteAccount()" class="w-full py-2.5 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 font-bold text-xs rounded-xl transition-colors">
+            Eliminar mi cuenta definitivamente
+          </button>
         </div>
       </section>
+
     </main>
-  </div>
-  <!-- MODALES DE LA APLICACIÓN -->
-  
-  <div id="installGuideModal" class="hidden fixed inset-0 z-[90] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-[2rem] p-6 w-full max-w-md shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-[#E83E8C] flex items-center justify-center text-white shadow">
-            <i data-lucide="download" class="w-4 h-4"></i>
-          </div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Instalar Aplicación</h3>
-        </div>
-        <button onclick="closeInstallGuideModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2 rounded-full">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="space-y-4 text-xs text-slate-600 dark:text-slate-300">
-        <div class="p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-2">
-          <span class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-            <i data-lucide="smartphone" class="w-4 h-4 text-[#E83E8C]"></i>
-            <span>En Android / Google Chrome:</span>
-          </span>
-          <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-            <li>Toca el botón de <strong>tres puntos (⋮)</strong> en la esquina superior derecha de Chrome.</li>
-            <li>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a la pantalla de inicio"</strong>.</li>
-            <li>Confirma en el mensaje emergente.</li>
-          </ol>
-        </div>
-        <div class="p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-2xl border border-slate-200 dark:border-slate-700/80 space-y-2">
-          <span class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 text-xs">
-            <i data-lucide="apple" class="w-4 h-4 text-[#E83E8C]"></i>
-            <span>En iPhone / Safari:</span>
-          </span>
-          <ol class="list-decimal pl-4 space-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-            <li>Toca el botón <strong>Compartir ( <i data-lucide="share" class="inline w-3 h-3"></i> )</strong> en la barra inferior.</li>
-            <li>Desplázate hacia abajo y selecciona <strong>"Agregar a inicio"</strong>.</li>
-            <li>Toca <strong>"Agregar"</strong> arriba a la derecha.</li>
-          </ol>
-        </div>
-      </div>
-      <button onclick="closeInstallGuideModal()" class="w-full py-3 bg-[#E83E8C] hover:bg-[#d0337c] text-white font-bold text-xs rounded-xl shadow transition-transform active:scale-95">
-        Entendido
+
+    <!-- NAVEGACIÓN INFERIOR (TAB BAR - 8 PESTAÑAS) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 px-2 py-2 flex items-center justify-around text-center pb-safe overflow-x-auto no-scrollbar">
+      <button onclick="showSection('secResumen')" id="navResumen" class="nav-btn flex flex-col items-center gap-0.5 text-[#E83E8C] min-w-[44px] transition-colors">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span class="text-[9px] font-bold">Inicio</span>
       </button>
-    </div>
+      <button onclick="showSection('secMovimientos')" id="navMovimientos" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 min-w-[44px] transition-colors">
+        <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+        <span class="text-[9px] font-bold">Movs</span>
+      </button>
+      <button onclick="showSection('secHistorial')" id="navHistorial" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 min-w-[44px] transition-colors">
+        <i data-lucide="calendar" class="w-4 h-4"></i>
+        <span class="text-[9px] font-bold">Historial</span>
+      </button>
+      <button onclick="showSection('secMetas')" id="navMetas" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 min-w-[44px] transition-colors">
+        <i data-lucide="target" class="w-4 h-4"></i>
+        <span class="text-[9px] font-bold">Metas</span>
+      </button>
+      <button onclick="showSection('secPresupuestos')" id="navPresupuestos" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 min-w-[44px] transition-colors">
+        <i data-lucide="pie-chart" class="w-4 h-4"></i>
+        <span class="text-[9px] font-bold">Presup</span>
+      </button>
+      <button onclick="showSection('secRecurrentes')" id="navRecurrentes" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 min-w-[44px] transition-colors">
+        <i data-lucide="repeat" class="w-4 h-4"></i>
+        <span class="text-[9px] font-bold">Recurr</span>
+      </button>
+      <button onclick="showSection('secEspacio')" id="navEspacio" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 min-w-[44px] transition-colors">
+        <i data-lucide="users-2" class="w-4 h-4"></i>
+        <span class="text-[9px] font-bold">Espacio</span>
+      </button>
+      <button onclick="showSection('secPerfil')" id="navPerfil" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 min-w-[44px] transition-colors">
+        <i data-lucide="user" class="w-4 h-4"></i>
+        <span class="text-[9px] font-bold">Perfil</span>
+      </button>
+    </nav>
   </div>
-  <div id="editFamilyModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[80] flex items-center justify-center p-4">
-      <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2rem] p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-          <div class="flex items-center justify-between">
-              <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <i data-lucide="edit-3" class="w-5 h-5 text-[#E83E8C]"></i> Editar Familia
-              </h3>
-              <button onclick="closeEditFamilyModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2 rounded-full transition-colors">
-                  <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-          </div>
-          <form onsubmit="handleUpdateFamilyName(event)" class="space-y-4">
-              <div>
-                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nuevo Nombre de la Familia</label>
-                  <input type="text" id="inputNewFamilyName" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] font-bold text-slate-900 dark:text-white transition-colors" placeholder="Ej. Familia Pérez">
-              </div>
-              <div class="flex gap-2 pt-2">
-                  <button type="button" onclick="closeEditFamilyModal()" class="flex-1 py-3.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
-                  <button type="submit" class="flex-1 py-3.5 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-md transition-transform active:scale-95">Guardar</button>
-              </div>
-          </form>
-      </div>
-  </div>
-  <div id="movementModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-[2rem] p-6 w-full max-w-md shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="movementModalTitle" class="text-base font-bold text-slate-900 dark:text-white">Nuevo Movimiento</h3>
-        <button onclick="closeMovementModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2 rounded-full transition-colors">
-          <i data-lucide="x" class="w-4 h-4"></i>
+
+  <!-- MODAL: REGISTRAR MOVIMIENTO (INGRESO / GASTO) -->
+  <div id="movementModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60 max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+        <h3 id="movementModalTitle" class="font-bold text-sm text-slate-900 dark:text-white">Nuevo Movimiento</h3>
+        <button onclick="closeMovementModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="movementForm" onsubmit="handleSaveMovement(event)" class="space-y-4">
+
+      <form id="movementForm" onsubmit="handleSaveMovement(event)" class="space-y-3">
         <input type="hidden" id="movId">
         <input type="hidden" id="movType" value="expense">
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Monto ($)</label>
-          <input type="number" step="0.01" id="movAmount" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] font-bold text-slate-900 dark:text-white transition-colors" placeholder="0.00">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto ($)</label>
+          <input type="number" step="0.01" id="movAmount" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Categoría</label>
-          <button type="button" onclick="openCategoryPicker('movCategory')" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white flex items-center justify-between transition-colors hover:bg-slate-100 dark:hover:bg-slate-700/80">
-            <div class="flex items-center gap-2.5">
-              <div class="w-7 h-7 rounded-md bg-[#E83E8C]/10 text-[#E83E8C] flex items-center justify-center shrink-0">
-                <i id="movCategoryIcon" data-lucide="layout-grid" class="w-4 h-4"></i>
-              </div>
-              <span id="movCategoryText" class="font-semibold">Seleccionar...</span>
-            </div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Categoría</label>
+          <input type="hidden" id="movCategory">
+          <button type="button" onclick="openCategoryPicker('movCategory')" class="w-full flex items-center justify-between px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-[#E83E8C]">
+            <span class="flex items-center gap-2">
+              <i data-lucide="layout-grid" id="movCategoryIcon" class="w-4 h-4 text-slate-400"></i>
+              <span id="movCategoryText">Seleccionar...</span>
+            </span>
             <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
           </button>
-          <input type="hidden" id="movCategory" required>
-          
-          <div id="movCustomCategoryDiv" class="hidden mt-2">
-            <input type="text" id="movCustomCategory" placeholder="Escribe la categoría personalizada..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#E83E8C] transition-colors">
-          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Fecha</label>
-          <input type="date" id="movDate" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white transition-colors">
+
+        <!-- Campo Dinámico: Especificar Otra Categoría -->
+        <div id="movCustomCategoryDiv" class="hidden space-y-1">
+          <label class="text-[11px] font-bold text-[#E83E8C] block mb-1">¿Qué tipo de gasto/ingreso fue?</label>
+          <input type="text" id="movCustomCategory" placeholder="Ej. Reparación de auto, Cine..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-[#E83E8C]/50 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nota / Descripción (Opcional)</label>
-          <input type="text" id="movNote" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white transition-colors" placeholder="Ej. Compra de supermercado">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Fecha</label>
+          <input type="date" id="movDate" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
+
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Comprobante / Recibo (Opcional)</label>
-          <input type="file" id="movReceiptFile" accept="image/*" onchange="handleReceiptCompress(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#E83E8C]/10 file:text-[#E83E8C] hover:file:bg-[#E83E8C]/20 transition-colors">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Nota u Observación (Opcional)</label>
+          <input type="text" id="movNote" placeholder="Ej. Compra de supermercado mensual" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Comprobante o Factura (Opcional)</label>
+          <input type="file" id="movReceiptFile" accept="image/*" onchange="handleReceiptCompress(event)" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 dark:file:bg-slate-700 file:text-slate-700 dark:file:text-slate-200 cursor-pointer">
           <input type="hidden" id="movReceiptBase64">
-          <div id="receiptPreview" class="hidden mt-2 relative w-20 h-20 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm">
+          <div id="receiptPreview" class="mt-2 hidden relative w-16 h-16 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700">
             <img id="receiptPreviewImg" src="" class="w-full h-full object-cover">
-            <button type="button" onclick="clearReceiptPreview()" class="absolute top-1 right-1 bg-slate-900/80 text-white rounded-full p-0.5 hover:bg-slate-900 transition-colors">
+            <button type="button" onclick="clearReceiptPreview()" class="absolute top-0 right-0 bg-rose-500 text-white p-0.5 rounded-bl">
               <i data-lucide="x" class="w-3 h-3"></i>
             </button>
           </div>
         </div>
-        <div class="flex gap-2 pt-3">
-          <button type="button" onclick="closeMovementModal()" class="flex-1 py-3.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs rounded-xl transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">Cancelar</button>
-          <button type="submit" class="flex-1 py-3.5 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-md transition-transform active:scale-95">Guardar</button>
-        </div>
+
+        <button type="submit" class="w-full py-3 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-lg shadow-[#E83E8C]/20 transition-all-custom">
+          Guardar Movimiento
+        </button>
       </form>
     </div>
   </div>
-  <div id="receiptViewModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="relative max-w-lg w-full bg-white dark:bg-slate-900 rounded-[2rem] p-4 space-y-3 shadow-2xl">
-      <button onclick="closeReceiptViewModal()" class="absolute top-3 right-3 p-2 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-full transition-colors hover:bg-slate-200 dark:hover:bg-slate-700">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <h4 class="text-sm font-bold text-slate-900 dark:text-white pl-2">Comprobante de Pago</h4>
-      <div class="max-h-[75vh] overflow-auto rounded-2xl border border-slate-200 dark:border-slate-700">
-        <img id="receiptViewImg" src="" class="w-full object-contain">
+
+  <!-- MODAL: CREAR META DE AHORRO -->
+  <div id="goalModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Nueva Meta Grupal</h3>
+        <button onclick="closeGoalModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-    </div>
-  </div>
-  <div id="goalModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-[2rem] p-6 w-full max-w-md shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Nueva Meta de Ahorro</h3>
-        <button onclick="closeGoalModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2 rounded-full">
-          <i data-lucide="x" class="w-4 h-4"></i>
+      <form onsubmit="handleSaveGoal(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Título de la Meta</label>
+          <input type="text" id="goalTitle" required placeholder="Ej. Vacaciones de Fin de Año" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto Objetivo ($)</label>
+          <input type="number" step="0.01" id="goalTarget" required placeholder="1000.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+        <button type="submit" class="w-full py-3 bg-[#E83E8C] hover:bg-[#c72d73] text-white font-bold text-xs rounded-xl shadow-lg shadow-[#E83E8C]/20 transition-all">
+          Guardar Meta
         </button>
-      </div>
-      <form onsubmit="handleSaveGoal(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Título de la Meta</label>
-          <input type="text" id="goalTitle" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white" placeholder="Ej. Fondo de Emergencia">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Monto Objetivo ($)</label>
-          <input type="number" step="0.01" id="goalTarget" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white" placeholder="1000.00">
-        </div>
-        <div class="flex gap-2 pt-3">
-          <button type="button" onclick="closeGoalModal()" class="flex-1 py-3.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs rounded-xl">Cancelar</button>
-          <button type="submit" class="flex-1 py-3.5 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-md">Crear Meta</button>
-        </div>
       </form>
     </div>
   </div>
-  <div id="goalDepositModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 rounded-[2rem] p-6 w-full max-w-md shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Abonar a Meta</h3>
-        <button onclick="closeGoalDepositModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2 rounded-full">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+
+  <!-- MODAL: ABONAR A META DE AHORRO -->
+  <div id="goalDepositModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Abonar a la Meta</h3>
+        <button onclick="closeGoalDepositModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <form onsubmit="handleDepositGoal(event)" class="space-y-4">
+      <form onsubmit="handleDepositGoal(event)" class="space-y-3">
         <input type="hidden" id="depositGoalId">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Monto a Abonar ($)</label>
-          <input type="number" step="0.01" id="depositAmount" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white" placeholder="50.00">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto a Abonar ($)</label>
+          <input type="number" step="0.01" id="depositAmount" required placeholder="50.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold focus:ring-2 focus:ring-emerald-500 outline-none">
         </div>
-        <div class="flex gap-2 pt-3">
-          <button type="button" onclick="closeGoalDepositModal()" class="flex-1 py-3.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs rounded-xl">Cancelar</button>
-          <button type="submit" class="flex-1 py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-400 hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-md">Abonar</button>
-        </div>
+        <button type="submit" class="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-lg transition-all">
+          Confirmar Abono
+        </button>
       </form>
     </div>
   </div>
-<div id="budgetModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-white dark:bg-slate-900 rounded-[2rem] p-6 w-full max-w-md shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
-    <div class="flex items-center justify-between">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">Definir Presupuesto</h3>
-      <button onclick="closeBudgetModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2 rounded-full">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-    </div>
-    <form onsubmit="handleSaveBudget(event)" class="space-y-4">
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Categoría</label>
-        <button type="button" onclick="openCategoryPicker('budgetCategory', 'expense')" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white flex items-center justify-between transition-colors">
-          <div class="flex items-center gap-2.5">
-            <div class="w-7 h-7 rounded-md bg-[#E83E8C]/10 text-[#E83E8C] flex items-center justify-center shrink-0">
-              <i id="budgetCategoryIcon" data-lucide="layout-grid" class="w-4 h-4"></i>
-            </div>
-            <span id="budgetCategoryText" class="font-semibold">Seleccionar...</span>
-          </div>
-          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+
+  <!-- MODAL: DEFINIR LÍMITE DE PRESUPUESTO -->
+  <div id="budgetModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Límite de Presupuesto</h3>
+        <button onclick="closeBudgetModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleSaveBudget(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Categoría</label>
+          <input type="hidden" id="budgetCategory">
+          <button type="button" onclick="openCategoryPicker('budgetCategory', 'expense')" class="w-full flex items-center justify-between px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-[#E83E8C]">
+            <span class="flex items-center gap-2">
+              <i data-lucide="layout-grid" id="budgetCategoryIcon" class="w-4 h-4 text-slate-400"></i>
+              <span id="budgetCategoryText">Seleccionar...</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+          </button>
+        </div>
+
+        <!-- Campo Dinámico: Especificar Otra Categoría -->
+        <div id="budgetCustomCategoryDiv" class="hidden space-y-1">
+          <label class="text-[11px] font-bold text-[#E83E8C] block mb-1">¿Qué tipo de presupuesto es?</label>
+          <input type="text" id="budgetCustomCategory" placeholder="Ej. Cuidado personal, Gimnasio..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-[#E83E8C]/50 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Límite Mensual Máximo ($)</label>
+          <input type="number" step="0.01" id="budgetAmount" required placeholder="300.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+        <button type="submit" class="w-full py-3 bg-[#E83E8C] hover:bg-[#c72d73] text-white font-bold text-xs rounded-xl shadow-lg transition-all">
+          Guardar Presupuesto
         </button>
-        <input type="hidden" id="budgetCategory" required>
-        <div id="budgetCustomCategoryDiv" class="hidden mt-2">
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nombre de categoría personalizada</label>
-          <input type="text" id="budgetCustomCategory" placeholder="Ej: Mascotas, Gustitos..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#E83E8C] transition-colors">
-        </div>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Límite Máximo Mensual ($)</label>
-        <input type="number" step="0.01" id="budgetAmount" required class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white" placeholder="300.00">
-      </div>
-      <div class="flex gap-2 pt-3">
-        <button type="button" onclick="closeBudgetModal()" class="flex-1 py-3.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs rounded-xl">Cancelar</button>
-        <button type="submit" class="flex-1 py-3.5 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-md">Guardar</button>
-      </div>
-    </form>
-  </div>
-</div>
-<div id="recurringModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-white dark:bg-slate-900 rounded-[2rem] p-6 w-full max-w-md shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
-    <div class="flex items-center justify-between">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">Nuevo Gasto Recurrente</h3>
-      <button onclick="closeRecurringModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2 rounded-full">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
+      </form>
     </div>
-    <form onsubmit="handleSaveRecurring(event)" class="space-y-3">
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nombre del Servicio o Pago</label>
-        <input type="text" id="recName" required placeholder="Ej. Luz, Pasaje diario, Arriendo, Ahorro quincenal" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white">
+  </div>
+
+  <!-- MODAL: GASTO RECURRENTE -->
+  <div id="recurringModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Gasto Recurrente</h3>
+        <button onclick="closeRecurringModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      
-      <div class="grid grid-cols-2 gap-2">
+      <form onsubmit="handleSaveRecurring(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Monto ($)</label>
-          <input type="number" step="0.01" id="recAmount" required placeholder="0.00" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Nombre del Servicio o Pago</label>
+          <input type="text" id="recName" required placeholder="Ej. Netflix, Renta, Internet" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Frecuencia</label>
-          <select id="recFrequency" onchange="handleFrequencyChange()" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white">
-            <option value="monthly">Mensual</option>
-            <option value="biweekly">Quincenal (Cada 15 días)</option>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto Estimado ($)</label>
+          <input type="number" step="0.01" id="recAmount" required placeholder="15.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+        
+        <!-- Frecuencia de Pago -->
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Frecuencia de Pago</label>
+          <select id="recFrequency" onchange="handleFrequencyChange()" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-[#E83E8C] outline-none">
+            <option value="monthly" selected>Mensual</option>
+            <option value="biweekly">Quincenal</option>
             <option value="weekly">Semanal</option>
             <option value="daily">Diario</option>
           </select>
         </div>
-      </div>
-      <!-- Día de Pago (Se adapta según la frecuencia) -->
-      <div id="recDueDayContainer">
-        <label id="recDueDayLabel" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Día de Pago del Mes (1 - 31)</label>
-        <input type="number" min="1" max="31" id="recDueDay" placeholder="Ej. 15" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white">
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Categoría</label>
-        <button type="button" onclick="openCategoryPicker('recCategory', 'expense')" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#E83E8C] text-slate-900 dark:text-white flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <i id="recCategoryIcon" data-lucide="layout-grid" class="w-4 h-4 text-[#E83E8C]"></i>
-            <span id="recCategoryText">Seleccionar...</span>
-          </div>
-          <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
-        </button>
-        <input type="hidden" id="recCategory" required>
-        <div id="recCustomCategoryDiv" class="hidden mt-2">
-          <input type="text" id="recCustomCategory" placeholder="Escribe la categoría personalizada..." class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#E83E8C]">
+
+        <div id="recDueDayContainer">
+          <label id="recDueDayLabel" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Día de Pago del Mes (1 - 31)</label>
+          <input type="number" min="1" max="31" id="recDueDay" required placeholder="Ej. 15" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
-      </div>
-      <button type="submit" class="w-full mt-2 py-3 bg-[#E83E8C] hover:bg-[#d0337c] text-white font-bold text-xs rounded-xl shadow-md transition-transform active:scale-95">
-        Guardar Gasto Recurrente
-      </button>
-    </form>
-  </div>
-</div>
-  <div id="categoryPickerModal" class="hidden fixed inset-0 z-[80] bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
-    <div id="categoryPickerContent" class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl transition-transform transform translate-y-full duration-300">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-slate-900 dark:text-white">Seleccionar Categoría</h3>
-        <button onclick="closeCategoryPicker()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-2 rounded-full">
-          <i data-lucide="x" class="w-4 h-4"></i>
+
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Categoría</label>
+          <input type="hidden" id="recCategory">
+          <button type="button" onclick="openCategoryPicker('recCategory', 'expense')" class="w-full flex items-center justify-between px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-[#E83E8C]">
+            <span class="flex items-center gap-2">
+              <i data-lucide="layout-grid" id="recCategoryIcon" class="w-4 h-4 text-slate-400"></i>
+              <span id="recCategoryText">Seleccionar...</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400"></i>
+          </button>
+        </div>
+
+        <!-- Campo Dinámico: Especificar Otra Categoría -->
+        <div id="recCustomCategoryDiv" class="hidden space-y-1">
+          <label class="text-[11px] font-bold text-[#E83E8C] block mb-1">¿Qué tipo de recurrente es?</label>
+          <input type="text" id="recCustomCategory" placeholder="Ej. Cuota de club, Seguro..." class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-[#E83E8C]/50 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-[#E83E8C] hover:bg-[#c72d73] text-white font-bold text-xs rounded-xl shadow-lg transition-all">
+          Guardar Gasto Fijo
         </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR NOMBRE DE LA FAMILIA -->
+  <div id="editFamilyModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Renombrar Grupo</h3>
+        <button onclick="closeEditFamilyModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div id="categoryPickerList" class="flex flex-col gap-1 max-h-[60vh] overflow-y-auto pb-4"></div>
+      <form onsubmit="handleUpdateFamilyName(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Nuevo Nombre del Grupo</label>
+          <input type="text" id="inputNewFamilyName" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+        <button type="submit" class="w-full py-3 bg-[#E83E8C] hover:bg-[#c72d73] text-white font-bold text-xs rounded-xl shadow-lg transition-all">
+          Actualizar Nombre
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: VISOR DE COMPROBANTE -->
+  <div id="receiptViewModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4" onclick="closeReceiptViewModal()">
+    <div class="relative max-w-md w-full bg-slate-900 p-2 rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <button onclick="closeReceiptViewModal()" class="absolute top-3 right-3 p-1.5 bg-black/60 text-white rounded-full z-10">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <img id="receiptViewImg" src="" class="w-full h-auto max-h-[80vh] object-contain rounded-xl">
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET: SELECTOR DE CATEGORÍA -->
+  <div id="categoryPickerModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-end sm:items-center justify-center">
+    <div id="categoryPickerContent" class="bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl max-w-sm w-full p-5 space-y-3 border-t sm:border border-slate-100 dark:border-slate-800 max-h-[75vh] flex flex-col transition-transform transform translate-y-full duration-300">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Selecciona una Categoría</h3>
+        <button onclick="closeCategoryPicker()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="categoryPickerList" class="overflow-y-auto space-y-1.5 pr-1 flex-1 no-scrollbar"></div>
     </div>
   </div>
 
