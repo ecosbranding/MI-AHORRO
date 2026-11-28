@@ -1,9 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="120" fill="#E76F51"/>
-  <g transform="translate(96, 96) scale(13.333)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-    <path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08v0c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"/>
-    <path d="m18 15-2-2"/>
-    <path d="m15 18-2-2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Fondo Navy -->
+  <rect width="512" height="512" rx="110" fill="#14213D" />
+
+  <!-- Silueta del Cerdito y Manos -->
+  <g fill="#FFFFFF">
+    <!-- Cabeza, Orejas y Cuerpo -->
+    <path d="M 256 110 C 205 110 170 135 150 148 C 132 125 115 110 115 135 C 115 158 138 185 152 205 C 145 228 152 265 165 290 C 180 270 205 255 240 250 C 245 250 267 250 272 250 C 307 255 332 270 347 290 C 360 265 367 228 360 205 C 374 185 397 158 397 135 C 397 110 380 125 362 148 C 342 135 307 110 256 110 Z" />
+    
+    <!-- Pata izquierda -->
+    <path d="M 142 290 C 142 325 170 340 195 340 C 215 340 225 320 220 300 C 210 270 175 260 142 290 Z" />
+    
+    <!-- Pata derecha -->
+    <path d="M 370 290 C 370 325 342 340 317 340 C 297 340 287 320 292 300 C 302 270 337 260 370 290 Z" />
+    
+    <!-- Moneda / Círculo Central -->
+    <path d="M 256 255 C 208 255 170 293 170 341 C 170 389 208 427 256 427 C 304 427 342 389 342 341 C 342 293 304 255 256 255 Z" />
+
+    <!-- Arco inferior de apoyo -->
+    <path d="M 185 415 C 220 445 292 445 327 415 C 305 432 207 432 185 415 Z" />
+  </g>
+
+  <!-- Detalles interiores en Navy (#14213D) -->
+  <g fill="#14213D">
+    <!-- Ojo izquierdo -->
+    <circle cx="220" cy="165" r="9" />
+    
+    <!-- Ojo derecho -->
+    <circle cx="292" cy="165" r="9" />
+    
+    <!-- Trompa / Hocico exterior -->
+    <path d="M 256 178 C 232 178 212 198 212 220 C 212 232 232 236 256 236 C 280 236 300 232 300 220 C 300 198 280 178 256 178 Z" />
+  </g>
+
+  <!-- Orificios de la trompa en Blanco -->
+  <g fill="#FFFFFF">
+    <ellipse cx="238" cy="214" rx="7" ry="10" transform="rotate(-15 238 214)" />
+    <ellipse cx="274" cy="214" rx="7" ry="10" transform="rotate(15 274 214)" />
+  </g>
+
+  <!-- Signo de Dólar ($) central en Navy (#14213D) -->
+  <g fill="#14213D">
+    <path d="M 264 280 L 248 280 L 248 290 C 235 292 222 301 222 318 C 222 345 258 340 258 355 C 258 362 250 365 242 365 C 232 365 225 358 224 350 L 210 350 C 211 364 222 374 248 377 L 248 390 L 264 390 L 264 378 C 277 375 290 367 290 348 C 290 322 254 326 254 312 C 254 306 261 303 268 303 C 277 303 283 308 285 316 L 298 316 C 297 302 287 293 264 290 Z" />
+    <rect x="251" y="275" width="10" height="120" rx="4" />
   </g>
 </svg>
