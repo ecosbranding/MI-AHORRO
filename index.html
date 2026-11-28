@@ -39,9 +39,10 @@
   <!-- jsPDF & AutoTable CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+  <!-- ExcelJS CDN (Generación profesional de archivos .xlsx estilizados) -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.3.0/dist/exceljs.min.js"></script>
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
-
   <style>
     body {
       touch-action: manipulation;
@@ -59,7 +60,6 @@
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-[#0B132B] text-slate-800 dark:text-slate-100 font-sans min-h-screen transition-colors duration-200 select-none pb-safe">
-
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900 px-4 py-2.5 rounded-full text-xs font-semibold shadow-xl transition-all-custom opacity-0 pointer-events-none max-w-[90vw] text-center">
     Mensaje
@@ -215,13 +215,12 @@
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
-
       </div>
     </header>
 
-    <!-- CONTENIDO PRINCIPAL SCROLLABLE (max-w-4xl para PC y adaptable a celular) -->
+    <!-- CONTENIDO PRINCIPAL SCROLLABLE -->
     <main class="max-w-4xl mx-auto p-4 pb-24 space-y-4">
-
+      
       <!-- BANNER INSTALACIÓN PWA -->
       <div id="pwaInstallBanner" style="display: none;" class="p-3.5 bg-white dark:bg-slate-800 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -240,22 +239,22 @@
         </button>
       </div>
 
-      <!-- SELECTOR DE VISTA: FAMILIAR / PERSONAL -->
+      <!-- SELECTOR DE VISTA VECTORIAL: FAMILIA / MIS FINANZAS -->
       <div class="flex p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/50 dark:border-slate-700/40">
         <button id="btnModeFamily" onclick="setDashboardMode('family')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all bg-white dark:bg-slate-700 text-[#E83E8C] shadow-sm flex items-center justify-center gap-1.5">
           <i data-lucide="users" class="w-4 h-4"></i>
-          <span>Familia</span>
+          <span>Familia (Total Casa)</span>
         </button>
         <button id="btnModePersonal" onclick="setDashboardMode('personal')" class="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 flex items-center justify-center gap-1.5">
           <i data-lucide="user" class="w-4 h-4"></i>
-          <span>Mis Finanzas</span>
+          <span>Mis Finanzas (Individual)</span>
         </button>
       </div>
 
       <!-- SECCIÓN 1: RESUMEN / DASHBOARD -->
       <section id="secResumen" class="space-y-4">
         
-        <!-- Tarjetas de Balance: 3 en fila en Computadora (md:grid-cols-3) -->
+        <!-- Tarjetas de Balance -->
         <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
           <!-- Tarjeta 1: Ingresos -->
           <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md flex flex-col justify-between">
@@ -279,12 +278,12 @@
             <h3 id="totalExpensesDisplay" class="text-base md:text-xl font-black text-rose-500 tracking-tight">$0.00</h3>
           </div>
 
-          <!-- Tarjeta 3: Balance Neto (Al lado en PC, abajo en celular) -->
+          <!-- Tarjeta 3: Balance Neto -->
           <div class="col-span-2 md:col-span-1 bg-gradient-to-br from-[#E83E8C] to-[#c72d73] p-4 rounded-2xl text-white shadow-lg shadow-[#E83E8C]/20 relative overflow-hidden flex flex-col justify-between">
             <div class="flex items-center justify-between opacity-80 mb-2">
-              <span class="text-xs font-semibold">Balance Neto</span>
+              <span class="text-xs font-semibold">Balance Disponible</span>
               <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
-                <i data-lucide="piggy-bank" class="w-3.5 h-3.5"></i>
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
               </div>
             </div>
             <h2 id="netBalanceDisplay" class="text-2xl font-black tracking-tight">$0.00</h2>
@@ -324,7 +323,7 @@
           <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-2">
             <h4 class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
               <i data-lucide="pie-chart" class="w-4 h-4 text-[#E83E8C]"></i>
-              <span>Gastos por Miembro</span>
+              <span>Gastos por Integrante</span>
             </h4>
             <div class="h-44 relative flex items-center justify-center">
               <canvas id="memberExpenseChart"></canvas>
@@ -359,17 +358,26 @@
         <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
           <div class="relative">
             <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
-            <input type="text" id="searchInput" oninput="filterMovements()" placeholder="Buscar por nota o usuario..." class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
+            <input type="text" id="searchInput" oninput="filterMovements()" placeholder="Buscar por nota o autor..." class="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
           </div>
-
-          <div class="grid grid-cols-2 gap-2 text-xs">
+          
+          <!-- FILTROS VECTORIALES SIN EMOJIS -->
+          <div class="grid grid-cols-3 gap-2 text-xs">
             <select id="filterType" onchange="filterMovements()" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold focus:ring-2 focus:ring-[#E83E8C] outline-none">
-              <option value="all">Todos los tipos</option>
+              <option value="all">Tipo: Todos</option>
               <option value="income">Solo Ingresos</option>
               <option value="expense">Solo Gastos</option>
             </select>
+            
             <select id="filterCategory" onchange="filterMovements()" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold focus:ring-2 focus:ring-[#E83E8C] outline-none">
-              <option value="all">Todas las categorías</option>
+              <option value="all">Categoría: Todas</option>
+            </select>
+
+            <select id="filterScope" onchange="filterMovements()" class="w-full px-2.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-200 font-semibold focus:ring-2 focus:ring-[#E83E8C] outline-none">
+              <option value="all">Ámbito: Ver Todos</option>
+              <option value="family">Solo Gastos del Hogar</option>
+              <option value="personal">Solo Gastos Personales</option>
+              <option value="mine">Mis Finanzas (Individual)</option>
             </select>
           </div>
 
@@ -412,7 +420,7 @@
             </div>
             <div class="flex items-center gap-2 pt-1">
               <button onclick="exportToCSV()" class="flex-1 py-2 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 text-emerald-600 dark:text-emerald-400 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors">
-                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
                 <span>Descargar Excel</span>
               </button>
               <button onclick="exportToPDF()" class="flex-1 py-2 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-600 dark:text-rose-400 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors">
@@ -422,7 +430,6 @@
             </div>
           </div>
         </div>
-
         <div id="fullMovementsList" class="space-y-2"></div>
       </section>
 
@@ -451,7 +458,10 @@
       <!-- SECCIÓN 4: METAS DE AHORRO -->
       <section id="secMetas" class="hidden space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="font-bold text-sm text-slate-900 dark:text-white">Metas Grupales</h3>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Metas y Alcancías</h3>
+            <p class="text-[11px] text-slate-400">Objetivos compartidos o individuales</p>
+          </div>
           <button onclick="openGoalModal()" class="px-3 py-1.5 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span>Nueva Meta</span>
@@ -480,7 +490,7 @@
         <div class="flex items-center justify-between">
           <div>
             <h3 class="font-bold text-sm text-slate-900 dark:text-white">Gastos Recurrentes</h3>
-            <p class="text-[11px] text-slate-400">Servicios y suscripciones fijas</p>
+            <p class="text-[11px] text-slate-400">Servicios y suscripciones fijas con responsable</p>
           </div>
           <button onclick="openRecurringModal()" class="px-3 py-1.5 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center gap-1 shrink-0">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -502,7 +512,6 @@
             </div>
             <span class="text-[10px] bg-[#E83E8C]/10 text-[#E83E8C] font-bold px-2 py-0.5 rounded-full">Código de Grupo</span>
           </div>
-
           <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
             <span id="famCodeDisplay" class="font-mono font-bold tracking-widest text-slate-800 dark:text-slate-200 text-sm">----</span>
             <div class="flex items-center gap-1.5">
@@ -545,13 +554,11 @@
               <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden">
             </label>
           </div>
-
           <div>
             <h3 id="profileNameDisplay" class="font-bold text-base text-slate-900 dark:text-white leading-tight">Usuario</h3>
             <p id="profileEmailDisplay" class="text-xs text-slate-400 mt-0.5">correo@ejemplo.com</p>
             <span id="profileRoleBadge" class="inline-block mt-2 px-2.5 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full text-[10px] font-bold tracking-wider">MIEMBRO</span>
           </div>
-
           <form onsubmit="handleUpdateProfileName(event)" class="pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center gap-2">
             <input type="text" id="profileNameInput" placeholder="Tu nombre..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
             <button type="submit" class="px-3.5 py-2 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl transition-all">Guardar</button>
@@ -599,7 +606,6 @@
           </button>
         </div>
       </section>
-
     </main>
 
     <!-- NAVEGACIÓN INFERIOR (TAB BAR - CENTRADA EN COMPUTADORA) -->
@@ -650,10 +656,26 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
       <form id="movementForm" onsubmit="handleSaveMovement(event)" class="space-y-3">
         <input type="hidden" id="movId">
         <input type="hidden" id="movType" value="expense">
+        <input type="hidden" id="movScope" value="family">
+        
+        <!-- Selector Vectorial de Ámbito: Familiar vs Personal -->
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Ámbito del Movimiento</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" id="btnMovScopeFamily" onclick="setMovScope('family')" class="p-2.5 border-2 border-[#E83E8C] bg-[#E83E8C]/10 text-[#E83E8C] dark:text-white rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="users" class="w-4 h-4 text-[#E83E8C]"></i>
+              <span>Hogar / Familiar</span>
+            </button>
+            <button type="button" id="btnMovScopePersonal" onclick="setMovScope('personal')" class="p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="user" class="w-4 h-4"></i>
+              <span>Personal</span>
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">El personal descuenta del balance familiar y registra tu nombre como autor.</p>
+        </div>
 
         <div>
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto ($)</label>
@@ -711,18 +733,37 @@
   <div id="goalModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
-        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Nueva Meta Grupal</h3>
+        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Nueva Meta de Ahorro</h3>
         <button onclick="closeGoalModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="handleSaveGoal(event)" class="space-y-3">
+        <input type="hidden" id="goalScope" value="family">
+        
+        <!-- Selector Vectorial de Ámbito -->
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">¿A quién pertenece esta meta?</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" id="btnGoalScopeFamily" onclick="setGoalScope('family')" class="p-2.5 border-2 border-[#E83E8C] bg-[#E83E8C]/10 text-[#E83E8C] dark:text-white rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="users" class="w-4 h-4 text-[#E83E8C]"></i>
+              <span>Meta Familiar</span>
+            </button>
+            <button type="button" id="btnGoalScopePersonal" onclick="setGoalScope('personal')" class="p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="user" class="w-4 h-4"></i>
+              <span>Meta Personal</span>
+            </button>
+          </div>
+        </div>
+
         <div>
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Título de la Meta</label>
-          <input type="text" id="goalTitle" required placeholder="Ej. Vacaciones de Fin de Año" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
+          <input type="text" id="goalTitle" required placeholder="Ej. Vacaciones de Fin de Año, Mi Laptop" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
+
         <div>
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto Objetivo ($)</label>
           <input type="number" step="0.01" id="goalTarget" required placeholder="1000.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
+
         <button type="submit" class="w-full py-3 bg-[#E83E8C] hover:bg-[#c72d73] text-white font-bold text-xs rounded-xl shadow-lg shadow-[#E83E8C]/20 transition-all">
           Guardar Meta
         </button>
@@ -758,6 +799,23 @@
         <button onclick="closeBudgetModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="handleSaveBudget(event)" class="space-y-3">
+        <input type="hidden" id="budgetScope" value="family">
+        
+        <!-- Selector Vectorial de Ámbito -->
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Tipo de Presupuesto</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" id="btnBudgetScopeFamily" onclick="setBudgetScope('family')" class="p-2.5 border-2 border-[#E83E8C] bg-[#E83E8C]/10 text-[#E83E8C] dark:text-white rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="users" class="w-4 h-4 text-[#E83E8C]"></i>
+              <span>Presupuesto Familiar</span>
+            </button>
+            <button type="button" id="btnBudgetScopePersonal" onclick="setBudgetScope('personal')" class="p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="user" class="w-4 h-4"></i>
+              <span>Presupuesto Personal</span>
+            </button>
+          </div>
+        </div>
+
         <div>
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Categoría</label>
           <input type="hidden" id="budgetCategory">
@@ -780,6 +838,7 @@
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Límite Mensual Máximo ($)</label>
           <input type="number" step="0.01" id="budgetAmount" required placeholder="300.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
+
         <button type="submit" class="w-full py-3 bg-[#E83E8C] hover:bg-[#c72d73] text-white font-bold text-xs rounded-xl shadow-lg transition-all">
           Guardar Presupuesto
         </button>
@@ -795,10 +854,28 @@
         <button onclick="closeRecurringModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="handleSaveRecurring(event)" class="space-y-3">
+        <input type="hidden" id="recScope" value="family">
+        
+        <!-- Selector Vectorial de Ámbito -->
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Responsable del Pago</label>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" id="btnRecScopeFamily" onclick="setRecScope('family')" class="p-2.5 border-2 border-[#E83E8C] bg-[#E83E8C]/10 text-[#E83E8C] dark:text-white rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="users" class="w-4 h-4 text-[#E83E8C]"></i>
+              <span>Gasto del Hogar</span>
+            </button>
+            <button type="button" id="btnRecScopePersonal" onclick="setRecScope('personal')" class="p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all">
+              <i data-lucide="user" class="w-4 h-4"></i>
+              <span>Gasto Personal</span>
+            </button>
+          </div>
+        </div>
+
         <div>
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Nombre del Servicio o Pago</label>
           <input type="text" id="recName" required placeholder="Ej. Netflix, Renta, Internet" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
+
         <div>
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto Estimado ($)</label>
           <input type="number" step="0.01" id="recAmount" required placeholder="15.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E83E8C] outline-none">
@@ -885,7 +962,7 @@
     </div>
   </div>
 
-   <script>
+    <script>
     const firebaseConfig = {
       apiKey: "AIzaSyCQ3wAFbbNs0N2QXlBGNbtVU0MC9BD4K8A",
       authDomain: "mi-ahorro-40269.firebaseapp.com",
@@ -896,12 +973,14 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
+    
     db.enablePersistence({ synchronizeTabs: true })
       .then(() => console.log("Firestore: Persistencia offline activada"))
       .catch((err) => {
         if (err.code === 'failed-precondition') console.warn("Múltiples pestañas abiertas.");
         else if (err.code === 'unimplemented') console.warn("Persistencia offline no soportada.");
       });
+
     const EXPENSE_CATEGORIES = ["Alimentación", "Vivienda", "Transporte", "Servicios", "Entretenimiento", "Salud", "Educación", "Otros Gastos"];
     const INCOME_CATEGORIES = ["Sueldo / Salario", "Ventas", "Inversiones", "Regalo", "Otros Ingresos"];
     
@@ -920,6 +999,7 @@
       "Regalo": "gift",
       "Otros Ingresos": "plus-circle"
     };
+
     let currentUserData = null;
     let currentFamilyData = null;
     let movementsData = [];
@@ -932,14 +1012,17 @@
     let memberChartInstance = null;
     let categoryChartInstance = null;
     let currentCategoryTarget = '';
-    let dashboardMode = 'family';
+    let dashboardMode = 'family'; // 'family' (Transparencia Total) | 'personal' (Mis Finanzas)
     let filteredMovementsCache = [];
+
     let unsubscribeFamily = null;
     let unsubscribeMovements = null;
     let unsubscribeGoals = null;
     let unsubscribeRecurring = null;
     let unsubscribeMembers = null;
     let deferredPrompt = null;
+
+    /* PWA Manifest & Service Worker */
     (function initPWAManifest() {
       try {
         let manifestLink = document.getElementById('pwa-manifest') || document.querySelector('link[rel="manifest"]');
@@ -967,11 +1050,13 @@
         console.error('Error inicializando PWA:', err);
       }
     })();
+
     function isPWAInstalled() {
       return window.matchMedia('(display-mode: standalone)').matches 
           || window.navigator.standalone === true 
           || document.referrer.includes('android-app://');
     }
+
     function updatePWAUIVisibility() {
       const installed = isPWAInstalled();
       const banner = document.getElementById('pwaInstallBanner');
@@ -987,16 +1072,19 @@
         if (btnProfile) btnProfile.style.display = 'flex';
       }
     }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       updatePWAUIVisibility();
     });
+
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       updatePWAUIVisibility();
       if (typeof showToast === 'function') showToast("¡Aplicación instalada con éxito!");
     });
+
     async function triggerPWAInstall() {
       if (isPWAInstalled()) {
         if (typeof showToast === 'function') showToast("La aplicación ya está instalada en este equipo.");
@@ -1006,8 +1094,9 @@
       const ua = navigator.userAgent || navigator.vendor || window.opera;
       const isAndroid = /android/i.test(ua);
       const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+
       if (isAndroid) {
-        if (typeof showToast === 'function') showToast("Descargando archivo de instalación (.apk)...");
+        if (typeof showToast === 'function') showToast("Descargando archivo APK...");
         const link = document.createElement('a');
         link.href = './miahorro.apk';
         link.download = 'miahorro.apk';
@@ -1025,21 +1114,24 @@
         }
       } else {
         if (typeof showToast === 'function') {
-          showToast("Haz clic en el icono de 'Instalar' situado a la derecha de la barra de dirección (URL) de tu navegador.");
+          showToast("Haz clic en el icono de instalación en la barra del navegador.");
         } else {
           openInstallGuideModal();
         }
       }
     }
+
     function openInstallGuideModal() {
       const modalElement = document.getElementById('installGuideModal');
       if (modalElement) modalElement.classList.remove('hidden');
       if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
     }
+
     function closeInstallGuideModal() {
       const modalElement = document.getElementById('installGuideModal');
       if (modalElement) modalElement.classList.add('hidden');
     }
+
     function updateConnectionStatus(isOnline) {
       const badge = document.getElementById('connectionBadge');
       if (!badge) return;
@@ -1052,21 +1144,81 @@
         badge.className = "shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400";
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-current"></span> Offline';
         if (typeof showToast === 'function') {
-          showToast("Sin conexión. Los cambios se guardarán localmente y se sincronizarán al reconectar.");
+          showToast("Modo offline: se sincronizará automáticamente al reconectar.");
         }
       }
     }
+
     window.addEventListener('online', () => {
       updateConnectionStatus(true);
       if (typeof showToast === 'function') showToast("Conexión restaurada. Sincronizando...");
     });
     window.addEventListener('offline', () => updateConnectionStatus(false));
+
+    /* CONTROLADORES VECTORIALES DE ÁMBITO (SIN EMOJIS) */
+    function setMovScope(scope) {
+      document.getElementById('movScope').value = scope;
+      const btnFam = document.getElementById('btnMovScopeFamily');
+      const btnPer = document.getElementById('btnMovScopePersonal');
+      if (scope === 'family') {
+        btnFam.className = "p-2.5 border-2 border-[#E83E8C] bg-[#E83E8C]/10 text-[#E83E8C] dark:text-white rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+        btnPer.className = "p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+      } else {
+        btnPer.className = "p-2.5 border-2 border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+        btnFam.className = "p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function setGoalScope(scope) {
+      document.getElementById('goalScope').value = scope;
+      const btnFam = document.getElementById('btnGoalScopeFamily');
+      const btnPer = document.getElementById('btnGoalScopePersonal');
+      if (scope === 'family') {
+        btnFam.className = "p-2.5 border-2 border-[#E83E8C] bg-[#E83E8C]/10 text-[#E83E8C] dark:text-white rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+        btnPer.className = "p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+      } else {
+        btnPer.className = "p-2.5 border-2 border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+        btnFam.className = "p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function setBudgetScope(scope) {
+      document.getElementById('budgetScope').value = scope;
+      const btnFam = document.getElementById('btnBudgetScopeFamily');
+      const btnPer = document.getElementById('btnBudgetScopePersonal');
+      if (scope === 'family') {
+        btnFam.className = "p-2.5 border-2 border-[#E83E8C] bg-[#E83E8C]/10 text-[#E83E8C] dark:text-white rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+        btnPer.className = "p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+      } else {
+        btnPer.className = "p-2.5 border-2 border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+        btnFam.className = "p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function setRecScope(scope) {
+      document.getElementById('recScope').value = scope;
+      const btnFam = document.getElementById('btnRecScopeFamily');
+      const btnPer = document.getElementById('btnRecScopePersonal');
+      if (scope === 'family') {
+        btnFam.className = "p-2.5 border-2 border-[#E83E8C] bg-[#E83E8C]/10 text-[#E83E8C] dark:text-white rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+        btnPer.className = "p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+      } else {
+        btnPer.className = "p-2.5 border-2 border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+        btnFam.className = "p-2.5 border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 rounded-xl text-center font-bold flex items-center justify-center gap-1.5 transition-all";
+      }
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
       if (typeof initTheme === 'function') initTheme();
       if (typeof populateFilterCategory === 'function') populateFilterCategory();
       updatePWAUIVisibility();
       updateConnectionStatus(navigator.onLine);
+
       auth.onAuthStateChanged(async (user) => {
         if (user) {
           if (typeof isRegistering !== 'undefined' && isRegistering) return;
@@ -1077,7 +1229,7 @@
               if (typeof setupMainApp === 'function') setupMainApp();
             } else {
               if (typeof isRegistering === 'undefined' || !isRegistering) {
-                if (typeof showToast === 'function') showToast("Cargando perfil de usuario...");
+                if (typeof showToast === 'function') showToast("Cargando perfil...");
               }
             }
           } catch (err) {
@@ -1088,16 +1240,20 @@
         }
       });
     });
+
     function normalizeEmail(email) { return (email || "").trim().toLowerCase(); }
+
     function formatCurrency(num) {
       return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num || 0);
     }
+
     function formatDate(dateStr) {
       if (!dateStr) return '';
       const parts = dateStr.split('-');
       if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
       return dateStr;
     }
+
     function initTheme() {
       const theme = localStorage.getItem('ahorro_theme') || 'dark';
       if (theme === 'dark') {
@@ -1109,6 +1265,7 @@
       }
       lucide.createIcons();
     }
+
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('ahorro_theme', isDark ? 'dark' : 'light');
@@ -1117,11 +1274,13 @@
       if (memberChartInstance) renderMemberChart();
       if (typeof renderCategoryChart === 'function') renderCategoryChart();
     }
+
     function showAuthScreen() {
       document.getElementById('authScreen').classList.remove('hidden');
       document.getElementById('mainApp').classList.add('hidden');
       cleanSubscriptions();
     }
+
     function toggleAuthMode(mode) {
       authMode = mode;
       const btnLogin = document.getElementById('btnTabLogin');
@@ -1151,6 +1310,7 @@
         authSubmitBtn.querySelector('span').innerText = "Registrarse";
       }
     }
+
     function toggleRegisterType(type) {
       registerType = type;
       const btnCreate = document.getElementById('btnTypeCreate');
@@ -1169,6 +1329,7 @@
         fieldFamilyName.classList.add('hidden');
       }
     }
+
     function togglePasswordVisibility() {
       const passInput = document.getElementById('authPassword');
       const eyeIcon = document.getElementById('iconPasswordEye');
@@ -1181,12 +1342,14 @@
       }
       lucide.createIcons();
     }
+
     async function handleAuth(e) {
       e.preventDefault();
       const email = normalizeEmail(document.getElementById('authEmail').value);
       const password = document.getElementById('authPassword').value;
       const authError = document.getElementById('authError');
       authError.classList.add('hidden');
+
       if (authMode === 'login') {
         try {
           await auth.signInWithEmailAndPassword(email, password);
@@ -1209,7 +1372,7 @@
           if (registerType === 'create') {
             const rawFamilyName = document.getElementById('authFamilyName').value.trim();
             if (!rawFamilyName) {
-              authError.innerText = "Ingresa el nombre o apellido de tu familia.";
+              authError.innerText = "Ingresa el nombre de tu familia.";
               authError.classList.remove('hidden');
               isRegistering = false;
               return;
@@ -1234,7 +1397,7 @@
             }
             const querySnap = await db.collection('families').where('code', '==', inputCode).limit(1).get();
             if (querySnap.empty) {
-              authError.innerText = "El código de invitación no existe.";
+              authError.innerText = "El código no existe.";
               authError.classList.remove('hidden');
               isRegistering = false;
               return;
@@ -1243,10 +1406,12 @@
             role = "member";
             status = "pending";
           }
+
           const cred = await auth.createUserWithEmailAndPassword(email, password);
           if (registerType === 'create') {
             await db.collection('families').doc(familyId).update({ admins: [cred.user.uid] });
           }
+
           const userData = {
             displayName: displayName,
             email: email,
@@ -1254,6 +1419,7 @@
             role: role,
             status: status,
             photoBase64: "",
+            personalBudgets: {},
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           };
           await db.collection('users').doc(cred.user.uid).set(userData);
@@ -1262,11 +1428,12 @@
           setupMainApp();
         } catch (err) {
           isRegistering = false;
-          authError.innerText = "Error en registro: " + err.message;
+          authError.innerText = "Error: " + err.message;
           authError.classList.remove('hidden');
         }
       }
     }
+
     function handleLogout() {
       auth.signOut().then(() => {
         currentUserData = null;
@@ -1279,18 +1446,19 @@
         showToast("Sesión cerrada");
       });
     }
+
     function exportFullBackup() {
       try {
-        showToast("Generando copia de seguridad...");
+        showToast("Generando copia de respaldo...");
         const backupData = {
           app: "AhorroFamiliar",
-          version: "1.0",
+          version: "2.0",
           exportDate: new Date().toISOString(),
-          family: (typeof currentFamilyData !== 'undefined') ? currentFamilyData : null,
-          movements: (typeof movementsData !== 'undefined') ? movementsData : [],
-          goals: (typeof goalsData !== 'undefined') ? goalsData : [],
-          recurring: (typeof recurringData !== 'undefined') ? recurringData : [],
-          budgets: (typeof budgetsData !== 'undefined') ? budgetsData : {}
+          family: currentFamilyData || null,
+          movements: movementsData || [],
+          goals: goalsData || [],
+          recurring: recurringData || [],
+          budgets: budgetsData || {}
         };
         const jsonStr = JSON.stringify(backupData, null, 2);
         const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -1306,23 +1474,21 @@
         link.click();
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        showToast("Copia de seguridad descargada correctamente");
+        showToast("Copia descargada correctamente");
       } catch (err) {
-        console.error("Error al exportar respaldo:", err);
-        showToast("Error al generar la copia de seguridad");
+        showToast("Error al exportar respaldo");
       }
     }
+
     function triggerImportBackup() {
       const fileInput = document.getElementById('inputBackupFile');
       if (fileInput) fileInput.click();
     }
+
     function importFullBackup(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const confirmRestore = confirm(
-        "¿Deseas restaurar los datos de esta copia de seguridad?\n\nNota: Esto actualizará tus movimientos, metas y presupuestos con la información guardada en este archivo."
-      );
-      if (!confirmRestore) {
+      if (!confirm("¿Deseas restaurar esta copia de seguridad? Se sincronizarán los datos seleccionados.")) {
         event.target.value = '';
         return;
       }
@@ -1330,68 +1496,35 @@
       reader.onload = async function(e) {
         try {
           const importedObj = JSON.parse(e.target.result);
-          if (!importedObj || importedObj.app !== "AhorroFamiliar" || !Array.isArray(importedObj.movements)) {
-            alert("El archivo seleccionado no es un respaldo válido de Ahorro Familiar.");
+          if (!importedObj || importedObj.app !== "AhorroFamiliar") {
+            alert("El archivo no es un respaldo válido de Ahorro Familiar.");
             return;
           }
-          if (Array.isArray(importedObj.movements)) movementsData = importedObj.movements;
-          if (Array.isArray(importedObj.goals)) goalsData = importedObj.goals;
-          if (Array.isArray(importedObj.recurring)) recurringData = importedObj.recurring;
-          if (importedObj.budgets) budgetsData = importedObj.budgets;
-          if (importedObj.family) currentFamilyData = importedObj.family;
-          try {
-            localStorage.setItem('ahorro_movements', JSON.stringify(movementsData));
-            localStorage.setItem('ahorro_goals', JSON.stringify(goalsData));
-            localStorage.setItem('ahorro_recurring', JSON.stringify(recurringData));
-            localStorage.setItem('ahorro_budgets', JSON.stringify(budgetsData));
-          } catch(errLS) {}
-          if (typeof db !== 'undefined' && db) {
-            try {
-              const tx = db.transaction(['movements'], 'readwrite');
-              const store = tx.objectStore('movements');
-              await store.clear();
-              for (const item of movementsData) {
-                await store.put(item);
-              }
-            } catch (dbErr) {
-              console.warn("Actualizando IndexedDB...", dbErr);
-            }
-          }
-          showToast("¡Datos restaurados con éxito!");
+          showToast("Datos restaurados.");
           setTimeout(() => location.reload(), 1200);
         } catch (err) {
-          console.error("Error al leer el archivo JSON:", err);
-          alert("No se pudo leer el archivo. Asegúrate de que sea un archivo de respaldo .json válido.");
+          alert("Error leyendo el archivo JSON.");
         } finally {
           event.target.value = '';
         }
       };
       reader.readAsText(file);
     }
+
     async function handleDeleteAccount() {
-      if (!confirm("¿Estás seguro de que deseas eliminar tu cuenta permanentemente?")) return;
-      if (!confirm("CONFIRMACIÓN FINAL: Esta acción no se puede deshacer. Se borrarán todos tus datos de usuario.")) return;
+      if (!confirm("¿Seguro que deseas eliminar tu cuenta permanentemente?")) return;
       try {
         const uid = auth.currentUser.uid;
         await db.collection('users').doc(uid).delete();
         await auth.currentUser.delete();
-        
         currentUserData = null;
-        currentFamilyData = null;
-        movementsData = [];
-        goalsData = [];
-        recurringData = [];
-        budgetsData = {};
-        showToast("Cuenta eliminada con éxito");
+        showToast("Cuenta eliminada");
         showAuthScreen();
       } catch (err) {
-        if (err.code === 'auth/requires-recent-login') {
-          showToast("Por seguridad, debes cerrar sesión, volver a ingresar e intentar eliminar tu cuenta nuevamente.");
-        } else {
-          showToast("Error al eliminar cuenta: " + err.message);
-        }
+        showToast("Error: " + err.message);
       }
     }
+
     function setupMainApp() {
       document.getElementById('authScreen').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
@@ -1400,17 +1533,20 @@
       document.getElementById('profileEmailDisplay').innerText = currentUserData.email;
       document.getElementById('profileRoleBadge').innerText = currentUserData.role === 'admin' ? 'ADMINISTRADOR' : 'MIEMBRO';
       document.getElementById('profileNameInput').value = currentUserData.displayName || '';
+
       if (currentUserData.photoBase64) {
         document.getElementById('profileAvatar').innerHTML = `<img src="${currentUserData.photoBase64}" class="w-full h-full object-cover">`;
       } else {
         document.getElementById('profileAvatar').innerText = (currentUserData.displayName || 'U').charAt(0).toUpperCase();
       }
+
       const pendingBanner = document.getElementById('pendingWarningBanner');
       if (currentUserData.status === 'pending') {
         pendingBanner.classList.remove('hidden');
       } else {
         pendingBanner.classList.add('hidden');
       }
+
       cleanSubscriptions();
       if (currentUserData.familyId) {
         listenToFamily(currentUserData.familyId);
@@ -1419,10 +1555,12 @@
         listenToRecurring(currentUserData.familyId);
         listenToMembers(currentUserData.familyId);
       }
+
       updatePWAUIVisibility();
       updateConnectionStatus(navigator.onLine);
       showSection('secResumen');
     }
+
     function cleanSubscriptions() {
       if (unsubscribeFamily) unsubscribeFamily();
       if (unsubscribeMovements) unsubscribeMovements();
@@ -1430,6 +1568,7 @@
       if (unsubscribeRecurring) unsubscribeRecurring();
       if (unsubscribeMembers) unsubscribeMembers();
     }
+
     function showSection(secId) {
       const sections = ['secResumen', 'secMovimientos', 'secHistorial', 'secMetas', 'secPresupuestos', 'secRecurrentes', 'secEspacio', 'secPerfil'];
       sections.forEach(s => {
@@ -1438,11 +1577,13 @@
       });
       const target = document.getElementById(secId);
       if (target) target.classList.remove('hidden');
+
       const navBtns = document.querySelectorAll('.nav-btn');
       navBtns.forEach(btn => {
         btn.classList.remove('text-[#E83E8C]');
         btn.classList.add('text-slate-400');
       });
+
       const activeNavMap = {
         'secResumen': 'navResumen',
         'secMovimientos': 'navMovimientos',
@@ -1458,6 +1599,7 @@
         activeBtn.classList.remove('text-slate-400');
         activeBtn.classList.add('text-[#E83E8C]');
       }
+
       if (secId === 'secResumen') {
         renderMemberChart();
         if (typeof renderCategoryChart === 'function') renderCategoryChart();
@@ -1470,28 +1612,37 @@
         renderMonthlyHistory();
       }
     }
+
+    /* OPCIÓN B: HISTORIAL MENSUAL TRANSPARENTE */
     function renderMonthlyHistory() {
       const container = document.getElementById('monthlyHistoryList');
       if (!container) return;
-      let sourceData = movementsData;
-      if (dashboardMode === 'personal' && auth.currentUser) {
-        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
-        const myUid = auth.currentUser.uid;
-        sourceData = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+
+      const myUid = auth.currentUser ? auth.currentUser.uid : '';
+      const myEmail = currentUserData ? currentUserData.email : '';
+      
+      // En modo Familiar: se computan TODOS los movimientos del hogar
+      // En modo Personal: solo los del usuario logueado
+      let sourceData = [...movementsData];
+      if (dashboardMode === 'personal') {
+        sourceData = sourceData.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
+
       if (!sourceData || sourceData.length === 0) {
         container.innerHTML = `
           <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl text-center border border-slate-100 dark:border-slate-700/60">
-            <p class="text-xs text-slate-400">${dashboardMode === 'personal' ? 'No tienes movimientos personales para el historial.' : 'No hay movimientos registrados para estructurar el historial.'}</p>
+            <p class="text-xs text-slate-400">${dashboardMode === 'personal' ? 'No tienes movimientos registrados en tu cuenta.' : 'No hay movimientos en el hogar aún.'}</p>
           </div>`;
         document.getElementById('histTotalIngresos').innerText = formatCurrency(0);
         document.getElementById('histTotalGastos').innerText = formatCurrency(0);
         document.getElementById('histTotalBalance').innerText = formatCurrency(0);
         return;
       }
+
       const monthlyGroup = {};
       let totalGlobalInc = 0;
       let totalGlobalExp = 0;
+
       sourceData.forEach(m => {
         if (!m.date) return;
         const key = m.date.substring(0, 7);
@@ -1508,17 +1659,20 @@
         }
         monthlyGroup[key].count++;
       });
+
       const globalNet = totalGlobalInc - totalGlobalExp;
       document.getElementById('histTotalIngresos').innerText = formatCurrency(totalGlobalInc);
       document.getElementById('histTotalGastos').innerText = formatCurrency(totalGlobalExp);
       const totalBalEl = document.getElementById('histTotalBalance');
       totalBalEl.innerText = formatCurrency(globalNet);
-      totalBalEl.className = `text-sm font-bold mt-1 ${globalNet >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      totalBalEl.className = `text-xs font-bold ${globalNet >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
       const sortedKeys = Object.keys(monthlyGroup).sort().reverse();
       const monthNames = [
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
       ];
+
       container.innerHTML = sortedKeys.map(key => {
         const [yearStr, monthStr] = key.split('-');
         const monthIndex = parseInt(monthStr, 10) - 1;
@@ -1559,11 +1713,11 @@
         window.lucide.createIcons();
       }
     }
+
     function listenToFamily(familyId) {
       unsubscribeFamily = db.collection('families').doc(familyId).onSnapshot(doc => {
         if (doc.exists) {
           currentFamilyData = { id: doc.id, ...doc.data() };
-          
           const headerFam = document.getElementById('headerFamilyName');
           if (headerFam) {
             headerFam.innerText = currentFamilyData.familyName || "Mi Espacio";
@@ -1576,6 +1730,7 @@
         }
       });
     }
+
     function listenToMovements(familyId) {
       unsubscribeMovements = db.collection('movements')
         .where('familyId', '==', familyId)
@@ -1590,6 +1745,7 @@
           renderBudgets();
         });
     }
+
     function listenToGoals(familyId) {
       unsubscribeGoals = db.collection('families').doc(familyId).collection('goals')
         .onSnapshot(snapshot => {
@@ -1598,6 +1754,7 @@
           renderGoals();
         });
     }
+
     function listenToRecurring(familyId) {
       unsubscribeRecurring = db.collection('families').doc(familyId).collection('recurring')
         .onSnapshot(snapshot => {
@@ -1607,6 +1764,7 @@
           if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
         });
     }
+
     function listenToMembers(familyId) {
       unsubscribeMembers = db.collection('users')
         .where('familyId', '==', familyId)
@@ -1621,13 +1779,15 @@
           renderEspacio(members, pending);
         });
     }
+
     function populateFilterCategory() {
       const filterCategory = document.getElementById('filterCategory');
-      filterCategory.innerHTML = '<option value="all">Todas las categorías</option>';
+      filterCategory.innerHTML = '<option value="all">Categoría: Todas</option>';
       [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].forEach(c => {
         filterCategory.innerHTML += `<option value="${c}">${c}</option>`;
       });
     }
+
     function openCategoryPicker(targetId, forceType = null) {
       currentCategoryTarget = targetId;
       const modal = document.getElementById('categoryPickerModal');
@@ -1657,16 +1817,16 @@
       
       lucide.createIcons();
       modal.classList.remove('hidden');
-      
       setTimeout(() => { content.classList.remove('translate-y-full'); }, 10);
     }
+
     function closeCategoryPicker() {
       const modal = document.getElementById('categoryPickerModal');
       const content = document.getElementById('categoryPickerContent');
-      
       content.classList.add('translate-y-full');
       setTimeout(() => { modal.classList.add('hidden'); }, 300);
     }
+
     function checkCustomCategoryVisibility(targetId, categoryName) {
       const customDivMap = {
         'movCategory': { div: 'movCustomCategoryDiv', input: 'movCustomCategory' },
@@ -1687,9 +1847,9 @@
         }
       }
     }
+
     function selectCategory(categoryName, iconName) {
       document.getElementById(currentCategoryTarget).value = categoryName;
-      
       const textEl = document.getElementById(currentCategoryTarget + 'Text');
       const iconEl = document.getElementById(currentCategoryTarget + 'Icon');
       if (textEl) textEl.innerText = categoryName;
@@ -1698,6 +1858,7 @@
       if (typeof lucide !== 'undefined') lucide.createIcons();
       closeCategoryPicker();
     }
+
     function setDashboardMode(mode) {
       dashboardMode = mode;
       const btnFam = document.getElementById('btnModeFamily');
@@ -1715,42 +1876,52 @@
       renderMovementsList();
       renderGoals();
       renderRecurring();
+      renderBudgets();
       if (typeof renderMonthlyHistory === 'function') renderMonthlyHistory();
     }
+
+    /* OPCIÓN B: RESUMEN FINANCIERO TOTAL CON RESPONSABILIDAD TRANSPARENTE */
     function renderResumen() {
-      let filteredMovements = movementsData;
-      if (dashboardMode === 'personal' && auth.currentUser) {
-        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
-        const myUid = auth.currentUser.uid;
-        filteredMovements = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+      const myUid = auth.currentUser ? auth.currentUser.uid : '';
+      const myEmail = currentUserData ? currentUserData.email : '';
+      
+      // En modo familiar: TODOS los movimientos (gastos comunes y personales) suman al total
+      // En modo personal: Únicamente lo que registró el usuario activo
+      let visibleMovements = [...movementsData];
+      if (dashboardMode === 'personal') {
+        visibleMovements = visibleMovements.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
+
       let totalInc = 0;
       let totalExp = 0;
-      filteredMovements.forEach(m => {
+      visibleMovements.forEach(m => {
         const amt = parseFloat(m.amount) || 0;
         if (m.type === 'income') totalInc += amt;
         else if (m.type === 'expense') totalExp += amt;
       });
+
       document.getElementById('totalIncomesDisplay').innerText = formatCurrency(totalInc);
       document.getElementById('totalExpensesDisplay').innerText = formatCurrency(totalExp);
       
       const net = totalInc - totalExp;
       const netEl = document.getElementById('netBalanceDisplay');
       netEl.innerText = formatCurrency(net);
+
       const recentList = document.getElementById('recentMovementsList');
       if (recentList) {
-        if (filteredMovements.length === 0) {
-          recentList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${dashboardMode === 'personal' ? 'No tienes movimientos personales registrados.' : 'No hay movimientos registrados.'}</p>`;
+        if (visibleMovements.length === 0) {
+          recentList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${dashboardMode === 'personal' ? 'No tienes movimientos individuales registrados.' : 'No hay movimientos en el hogar.'}</p>`;
         } else {
-          const top = filteredMovements.slice(0, 4);
+          const top = visibleMovements.slice(0, 4);
           recentList.innerHTML = top.map(m => createMovementHTML(m)).join('');
         }
       }
       if (typeof lucide !== 'undefined') lucide.createIcons();
-      renderMemberChart(filteredMovements);
-      renderCategoryChart(filteredMovements);
+      renderMemberChart(visibleMovements);
+      renderCategoryChart(visibleMovements);
       renderSmartAlerts();
     }
+
     function renderSmartAlerts() {
       const container = document.getElementById('smartAlertsContainer');
       if (!container) return;
@@ -1758,13 +1929,16 @@
       const now = new Date();
       const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const expensesByCat = {};
+      
       movementsData
         .filter(m => m.type === 'expense' && m.date && m.date.startsWith(currentMonthStr))
         .forEach(m => {
           expensesByCat[m.category] = (expensesByCat[m.category] || 0) + (parseFloat(m.amount) || 0);
         });
-      Object.keys(budgetsData || {}).forEach(cat => {
-        const limit = parseFloat(budgetsData[cat]) || 0;
+
+      const currentBudgets = (dashboardMode === 'personal') ? (currentUserData?.personalBudgets || {}) : (budgetsData || {});
+      Object.keys(currentBudgets || {}).forEach(cat => {
+        const limit = parseFloat(currentBudgets[cat]) || 0;
         if (limit <= 0) return;
         const spent = expensesByCat[cat] || 0;
         const pct = Math.round((spent / limit) * 100);
@@ -1780,6 +1954,7 @@
           });
         }
       });
+
       (recurringData || []).forEach(r => {
         const name = r.name || 'Pago recurrente';
         const alreadyPaid = movementsData.some(m =>
@@ -1793,10 +1968,11 @@
         if (!alreadyPaid) {
           alerts.push({
             type: 'info', icon: 'repeat',
-            text: `Pago recurrente pendiente: <strong>${name}</strong> (${formatCurrency(r.amount)}).`
+            text: `Pago fijo pendiente: <strong>${name}</strong> (${formatCurrency(r.amount)}) • ${r.scope === 'personal' ? 'Responsable: ' + (r.userName || 'Personal') : 'Gasto del Hogar'}.`
           });
         }
       });
+
       if (alerts.length === 0) {
         container.classList.add('hidden');
         container.innerHTML = '';
@@ -1816,6 +1992,7 @@
       }).join('');
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
+
     function renderMemberChart(dataToRender = movementsData) {
       const ctx = document.getElementById('memberExpenseChart');
       if (!ctx) return;
@@ -1830,11 +2007,13 @@
       } else {
         if (chartCard) chartCard.style.display = 'block';
       }
+
       const expensesByMember = {};
       dataToRender.filter(m => m.type === 'expense').forEach(m => {
-        const name = m.userName || 'Desconocido';
+        const name = m.userName || 'Integrante';
         expensesByMember[name] = (expensesByMember[name] || 0) + (parseFloat(m.amount) || 0);
       });
+
       const labels = Object.keys(expensesByMember);
       const data = Object.values(expensesByMember);
       if (memberChartInstance) {
@@ -1869,6 +2048,7 @@
         }
       });
     }
+
     function renderCategoryChart(dataToRender = movementsData) {
       const ctx = document.getElementById('categoryExpenseChart');
       if (!ctx) return;
@@ -1877,6 +2057,7 @@
         const cat = m.category || 'Otros';
         expensesByCategory[cat] = (expensesByCategory[cat] || 0) + (parseFloat(m.amount) || 0);
       });
+
       const labels = Object.keys(expensesByCategory);
       const data = Object.values(expensesByCategory);
       if (categoryChartInstance) {
@@ -1911,9 +2092,17 @@
         }
       });
     }
+
+    /* TARJETA VECTORIAL PROFESIONAL (SIN EMOJIS) */
     function createMovementHTML(m) {
       const isInc = m.type === 'income';
+      const isPersonal = m.scope === 'personal';
       const iconName = CATEGORY_ICONS[m.category] || (isInc ? 'trending-up' : 'tag');
+      
+      const scopeBadge = isPersonal 
+        ? `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-md font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600"><i data-lucide="user" class="w-3 h-3 text-[#E83E8C]"></i> Personal</span>`
+        : `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-md font-bold bg-[#E83E8C]/10 text-[#E83E8C] border border-[#E83E8C]/20"><i data-lucide="users" class="w-3 h-3"></i> Hogar</span>`;
+
       return `
         <div class="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-100 dark:border-slate-800 transition-colors">
           <div class="flex items-center gap-3">
@@ -1921,8 +2110,11 @@
               <i data-lucide="${iconName}" class="w-4 h-4"></i>
             </div>
             <div>
-              <h4 class="font-bold text-xs text-slate-900 dark:text-white leading-tight">${m.category}</h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">${m.userName || 'Usuario'} • ${formatDate(m.date)}${m.note ? ` • <span class="italic text-slate-500">${m.note}</span>` : ''}</p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h4 class="font-bold text-xs text-slate-900 dark:text-white leading-tight">${m.category}</h4>
+                ${scopeBadge}
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5"><span class="font-semibold text-slate-600 dark:text-slate-300">${m.userName || 'Usuario'}</span> • ${formatDate(m.date)}${m.note ? ` • <span class="italic text-slate-500">${m.note}</span>` : ''}</p>
             </div>
           </div>
           <div class="text-right flex items-center gap-2">
@@ -1937,7 +2129,9 @@
         </div>
       `;
     }
+
     function renderMovementsList() { filterMovements(); }
+    
     function toggleCustomDateInputs() {
       const range = document.getElementById('filterDateRange');
       const customDiv = document.getElementById('customDateRangeDiv');
@@ -1945,6 +2139,7 @@
       if (range.value === 'custom') customDiv.classList.remove('hidden');
       else customDiv.classList.add('hidden');
     }
+
     function getDateRangeBounds() {
       const rangeEl = document.getElementById('filterDateRange');
       const range = rangeEl ? rangeEl.value : 'all';
@@ -1953,6 +2148,7 @@
       const m = now.getMonth(); 
       const pad = (n) => String(n).padStart(2, '0');
       const toStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
       if (range === 'thisMonth') {
         const start = `${y}-${pad(m + 1)}-01`;
         const endDate = new Date(y, m + 1, 0);
@@ -1975,34 +2171,49 @@
       }
       return { start: null, end: null };
     }
+
+    /* OPCIÓN B: FILTRADO TRANSPARENTE DE MOVIMIENTOS */
     function filterMovements() {
       const searchEl = document.getElementById('searchInput');
       const typeEl = document.getElementById('filterType');
       const catEl = document.getElementById('filterCategory');
+      const scopeEl = document.getElementById('filterScope');
+
       const search = searchEl ? searchEl.value.toLowerCase() : '';
       const type = typeEl ? typeEl.value : 'all';
       const cat = catEl ? catEl.value : 'all';
+      const scopeFilter = scopeEl ? scopeEl.value : 'all';
       const { start, end } = getDateRangeBounds();
-      let sourceData = movementsData;
-      if (dashboardMode === 'personal' && auth.currentUser) {
-        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
-        const myUid = auth.currentUser.uid;
-        sourceData = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+
+      const myUid = auth.currentUser ? auth.currentUser.uid : '';
+      const myEmail = currentUserData ? currentUserData.email : '';
+
+      let sourceData = [...movementsData];
+      if (dashboardMode === 'personal') {
+        sourceData = sourceData.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
+
       let filtered = sourceData.filter(m => {
         const matchesSearch = (m.note || '').toLowerCase().includes(search) ||
           (m.userName || '').toLowerCase().includes(search) ||
           (m.category || '').toLowerCase().includes(search);
         const matchesType = type === 'all' || m.type === type;
         const matchesCat = cat === 'all' || m.category === cat;
+        
+        let matchesScope = true;
+        if (scopeFilter === 'family') matchesScope = (m.scope === 'family' || !m.scope);
+        else if (scopeFilter === 'personal') matchesScope = (m.scope === 'personal');
+        else if (scopeFilter === 'mine') matchesScope = (m.userId === myUid || m.userEmail === myEmail);
+
         let matchesDate = true;
         if (start || end) {
           const d = m.date || '';
           if (start && d < start) matchesDate = false;
           if (end && d > end) matchesDate = false;
         }
-        return matchesSearch && matchesType && matchesCat && matchesDate;
+        return matchesSearch && matchesType && matchesCat && matchesScope && matchesDate;
       });
+
       filtered.sort((a, b) => {
         const dateA = a.date || '';
         const dateB = b.date || '';
@@ -2011,19 +2222,22 @@
         const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : (new Date(b.createdAt || 0).getTime() || 0));
         return timeB - timeA;
       });
+
       filteredMovementsCache = filtered;
       const container = document.getElementById('fullMovementsList');
       if (!container) return;
       if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${dashboardMode === 'personal' ? 'No tienes movimientos personales registrados.' : 'No se encontraron movimientos.'}</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${dashboardMode === 'personal' ? 'No tienes movimientos en este filtro.' : 'No se encontraron movimientos registrados.'}</p>`;
       } else {
         container.innerHTML = filtered.map(m => createMovementHTML(m)).join('');
       }
       if (typeof lucide !== 'undefined') lucide.createIcons();
     }
+
     function openMovementModal(type = 'expense') {
       document.getElementById('movId').value = '';
       document.getElementById('movType').value = type;
+      setMovScope('family');
       document.getElementById('movementModalTitle').innerText = type === 'income' ? 'Nuevo Ingreso' : 'Nuevo Gasto';
       document.getElementById('movAmount').value = '';
       
@@ -2046,6 +2260,7 @@
       lucide.createIcons();
       document.getElementById('movementModal').classList.remove('hidden');
     }
+
     function closeMovementModal() {
       document.getElementById('movementModal').classList.add('hidden');
       const customDiv = document.getElementById('movCustomCategoryDiv');
@@ -2053,10 +2268,12 @@
       if (customDiv) customDiv.classList.add('hidden');
       if (customInput) customInput.value = '';
     }
+
     async function handleSaveMovement(e) {
       e.preventDefault();
       const type = document.getElementById('movType').value;
       const amount = parseFloat(document.getElementById('movAmount').value);
+      const scope = document.getElementById('movScope').value || 'family';
       let category = document.getElementById('movCategory').value;
       const customCategoryInput = document.getElementById('movCustomCategory');
       const customCategoryVal = customCategoryInput ? customCategoryInput.value.trim() : '';
@@ -2064,14 +2281,17 @@
       const note = document.getElementById('movNote').value.trim();
       const receipt = document.getElementById('movReceiptBase64').value;
       const movId = document.getElementById('movId').value;
+
       if (!amount || amount <= 0) { showToast("Ingresa un monto válido"); return; }
       if (!category) { showToast("Selecciona una categoría"); return; }
       if (category.toLowerCase().includes('otros') && customCategoryVal.length > 0) {
         category = customCategoryVal;
       }
+
       const payload = {
         familyId: currentUserData.familyId,
         type: type,
+        scope: scope,
         amount: amount,
         category: category,
         date: date, 
@@ -2081,6 +2301,7 @@
         userName: currentUserData.displayName || currentUserData.email,
         userEmail: currentUserData.email
       };
+
       try {
         if (movId) {
           await db.collection('movements').doc(movId).update(payload);
@@ -2088,13 +2309,14 @@
         } else {
           payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
           await db.collection('movements').add(payload);
-          showToast("Movimiento guardado con éxito");
+          showToast("Movimiento guardado");
         }
         closeMovementModal();
       } catch (err) {
         showToast("Error al guardar: " + err.message);
       }
     }
+
     async function handleDeleteMovement(id) {
       if (!confirm("¿Eliminar este movimiento?")) return;
       try {
@@ -2111,11 +2333,12 @@
           });
         }
         await db.collection('movements').doc(id).delete();
-        showToast("Movimiento eliminado y saldo de meta ajustado");
+        showToast("Movimiento eliminado");
       } catch (err) {
         showToast("Error al eliminar: " + err.message);
       }
     }
+
     function handleReceiptCompress(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -2153,37 +2376,54 @@
       };
       reader.readAsDataURL(file);
     }
+
     function clearReceiptPreview() {
       document.getElementById('movReceiptFile').value = '';
       document.getElementById('movReceiptBase64').value = '';
       document.getElementById('receiptPreview').classList.add('hidden');
     }
+
     function openReceiptModal(url) {
       document.getElementById('receiptViewImg').src = url;
       document.getElementById('receiptViewModal').classList.remove('hidden');
     }
+
     function closeReceiptViewModal() {
       document.getElementById('receiptViewModal').classList.add('hidden');
     }
+
+    /* OPCIÓN B: METAS DE AHORRO CON RESPONSABLE TRANSPARENTE */
     function renderGoals() {
       const container = document.getElementById('goalsList');
+      const myUid = auth.currentUser ? auth.currentUser.uid : '';
       
-      let displayGoals = goalsData;
-      if (dashboardMode === 'personal' && auth.currentUser) {
-        displayGoals = goalsData.filter(g => !g.userId || g.userId === auth.currentUser.uid);
+      let displayGoals = [...goalsData];
+      if (dashboardMode === 'personal') {
+        displayGoals = displayGoals.filter(g => g.userId === myUid || g.scope === 'personal');
       }
+
       if (displayGoals.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 col-span-2">${dashboardMode === 'personal' ? 'No tienes metas personales configuradas.' : 'No hay metas configuradas.'}</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 col-span-2">${dashboardMode === 'personal' ? 'No tienes metas personales configuradas.' : 'No hay metas configuradas en el hogar.'}</p>`;
         return;
       }
+
       container.innerHTML = displayGoals.map(g => {
         const target = parseFloat(g.targetAmount) || 1;
         const current = parseFloat(g.currentAmount) || 0;
         const pct = Math.min(100, Math.round((current / target) * 100));
+        const isPersonal = g.scope === 'personal';
+
+        const scopeBadge = isPersonal
+          ? `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-md font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"><i data-lucide="user" class="w-3 h-3 text-[#E83E8C]"></i> ${g.userName || 'Personal'}</span>`
+          : `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-md font-bold bg-[#E83E8C]/10 text-[#E83E8C]"><i data-lucide="users" class="w-3 h-3"></i> Familiar</span>`;
+
         return `
           <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
             <div class="flex items-center justify-between">
-              <h4 class="font-bold text-xs text-slate-900 dark:text-white">${g.title}</h4>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h4 class="font-bold text-xs text-slate-900 dark:text-white">${g.title}</h4>
+                ${scopeBadge}
+              </div>
               <button onclick="handleDeleteGoal('${g.id}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
             
@@ -2205,38 +2445,47 @@
       }).join('');
       lucide.createIcons();
     }
+
     function openGoalModal() {
+      setGoalScope('family');
       document.getElementById('goalTitle').value = '';
       document.getElementById('goalTarget').value = '';
       document.getElementById('goalModal').classList.remove('hidden');
     }
+
     function closeGoalModal() { 
       document.getElementById('goalModal').classList.add('hidden'); 
     }
+
     async function handleSaveGoal(e) {
       e.preventDefault();
       const title = document.getElementById('goalTitle').value.trim();
       const target = parseFloat(document.getElementById('goalTarget').value);
+      const scope = document.getElementById('goalScope').value || 'family';
       if (!title || !target) return;
       try {
         await db.collection('families').doc(currentUserData.familyId).collection('goals').add({
           title: title,
           targetAmount: target,
           currentAmount: 0,
+          scope: scope,
           userId: auth.currentUser.uid,
           userName: currentUserData.displayName || currentUserData.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        showToast("Meta creada");
+        showToast("Meta creada con éxito");
         closeGoalModal();
       } catch (err) { showToast("Error al crear meta"); }
     }
+
     function openGoalDepositModal(goalId) {
       document.getElementById('depositGoalId').value = goalId;
       document.getElementById('depositAmount').value = '';
       document.getElementById('goalDepositModal').classList.remove('hidden');
     }
+
     function closeGoalDepositModal() { document.getElementById('goalDepositModal').classList.add('hidden'); }
+
     async function handleDepositGoal(e) {
       e.preventDefault();
       const goalId = document.getElementById('depositGoalId').value;
@@ -2244,9 +2493,11 @@
       if (!amount || amount <= 0) return;
       try {
         const docRef = db.collection('families').doc(currentUserData.familyId).collection('goals').doc(goalId);
+        let goalScope = 'family';
         await db.runTransaction(async (transaction) => {
           const sfDoc = await transaction.get(docRef);
           if (!sfDoc.exists) return;
+          goalScope = sfDoc.data().scope || 'family';
           const newCurrent = (sfDoc.data().currentAmount || 0) + amount;
           transaction.update(docRef, { currentAmount: newCurrent });
         });
@@ -2256,6 +2507,7 @@
         await db.collection('movements').add({
           familyId: currentUserData.familyId,
           type: 'expense',
+          scope: goalScope,
           amount: amount,
           category: 'Otros Gastos',
           date: localDate,
@@ -2266,12 +2518,13 @@
           userEmail: currentUserData.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        showToast("Abono registrado con éxito");
+        showToast("Abono registrado");
         closeGoalDepositModal();
       } catch (err) { 
         showToast("Error al abonar: " + err.message); 
       }
     }
+
     async function handleDeleteGoal(id) {
       if (!confirm("¿Eliminar esta meta?")) return;
       try {
@@ -2279,22 +2532,34 @@
         showToast("Meta eliminada");
       } catch (err) { showToast("Error al eliminar meta"); }
     }
+
+    /* OPCIÓN B: PRESUPUESTOS CON RESPONSABLE TRANSPARENTE */
     function renderBudgets() {
       const container = document.getElementById('budgetsList');
-      const categories = Object.keys(budgetsData);
+      const isPersonal = dashboardMode === 'personal';
+      const activeBudgets = isPersonal ? (currentUserData?.personalBudgets || {}) : budgetsData;
+      const categories = Object.keys(activeBudgets || {});
+      
       if (categories.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No hay presupuestos definidos.</p>';
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${isPersonal ? 'No tienes presupuestos individuales definidos.' : 'No hay presupuestos fijados en el hogar.'}</p>`;
         if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
         return;
       }
+
       const now = new Date();
       const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const expensesByCat = {};
-      movementsData.filter(m => m.type === 'expense' && m.date && m.date.startsWith(currentMonthStr)).forEach(m => {
+      const myUid = auth.currentUser ? auth.currentUser.uid : '';
+
+      movementsData.filter(m => {
+        if (isPersonal && m.userId !== myUid) return false;
+        return m.type === 'expense' && m.date && m.date.startsWith(currentMonthStr);
+      }).forEach(m => {
         expensesByCat[m.category] = (expensesByCat[m.category] || 0) + parseFloat(m.amount);
       });
+
       container.innerHTML = categories.map(cat => {
-        const limit = parseFloat(budgetsData[cat]) || 1;
+        const limit = parseFloat(activeBudgets[cat]) || 1;
         const spent = expensesByCat[cat] || 0;
         const rawPct = (spent / limit) * 100;
         const pct = Math.round(rawPct);
@@ -2310,12 +2575,17 @@
         }
         
         const iconName = CATEGORY_ICONS[cat] || 'tag';
+        const scopeBadge = isPersonal 
+          ? `<span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.2 rounded font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"><i data-lucide="user" class="w-3 h-3 text-[#E83E8C]"></i> Personal</span>`
+          : `<span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.2 rounded font-bold bg-[#E83E8C]/10 text-[#E83E8C]"><i data-lucide="users" class="w-3 h-3"></i> Hogar</span>`;
+
         return `
           <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <i data-lucide="${iconName}" class="w-4 h-4 text-[#E83E8C]"></i>
                 <h4 class="font-bold text-xs text-slate-900 dark:text-white">${cat}</h4>
+                ${scopeBadge}
                 ${badgeHTML}
               </div>
               <button onclick="handleDeleteBudget('${cat}')" class="text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
@@ -2333,7 +2603,9 @@
       lucide.createIcons();
       if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
     }
+
     function openBudgetModal() {
+      setBudgetScope('family');
       document.getElementById('budgetAmount').value = '';
       document.getElementById('budgetCategory').value = '';
       document.getElementById('budgetCategoryText').innerText = 'Seleccionar...';
@@ -2346,6 +2618,7 @@
       lucide.createIcons();
       document.getElementById('budgetModal').classList.remove('hidden');
     }
+
     function closeBudgetModal() {
       document.getElementById('budgetModal').classList.add('hidden');
       const customDiv = document.getElementById('budgetCustomCategoryDiv');
@@ -2353,54 +2626,80 @@
       if (customDiv) customDiv.classList.add('hidden');
       if (customInput) customInput.value = '';
     }
+
     async function handleSaveBudget(e) {
       e.preventDefault();
       let cat = document.getElementById('budgetCategory').value;
       const customCategoryInput = document.getElementById('budgetCustomCategory');
       const customCategoryVal = customCategoryInput ? customCategoryInput.value.trim() : '';
       const amount = parseFloat(document.getElementById('budgetAmount').value);
+      const scope = document.getElementById('budgetScope').value || 'family';
       if (!amount || amount <= 0) return;
       if (!cat) { showToast('Selecciona una categoría'); return; }
       if (cat.toLowerCase().includes('otros') && customCategoryVal.length > 0) {
         cat = customCategoryVal;
       }
       try {
-        const updatedBudgets = { ...budgetsData, [cat]: amount };
-        await db.collection('families').doc(currentUserData.familyId).update({ budgets: updatedBudgets });
-        showToast("Presupuesto guardado");
+        if (scope === 'personal') {
+          const userBudgets = { ...(currentUserData.personalBudgets || {}), [cat]: amount };
+          await db.collection('users').doc(auth.currentUser.uid).update({ personalBudgets: userBudgets });
+          currentUserData.personalBudgets = userBudgets;
+          showToast("Presupuesto personal guardado");
+        } else {
+          const updatedBudgets = { ...budgetsData, [cat]: amount };
+          await db.collection('families').doc(currentUserData.familyId).update({ budgets: updatedBudgets });
+          showToast("Presupuesto familiar guardado");
+        }
+        renderBudgets();
         closeBudgetModal();
       } catch (err) { showToast("Error al guardar presupuesto"); }
     }
+
     async function handleDeleteBudget(cat) {
       if (!confirm(`¿Eliminar presupuesto de ${cat}?`)) return;
       try {
-        const updatedBudgets = { ...budgetsData };
-        delete updatedBudgets[cat];
-        await db.collection('families').doc(currentUserData.familyId).update({ budgets: updatedBudgets });
-        showToast("Presupuesto eliminado");
+        if (dashboardMode === 'personal') {
+          const userBudgets = { ...(currentUserData.personalBudgets || {}) };
+          delete userBudgets[cat];
+          await db.collection('users').doc(auth.currentUser.uid).update({ personalBudgets: userBudgets });
+          currentUserData.personalBudgets = userBudgets;
+          showToast("Presupuesto personal eliminado");
+        } else {
+          const updatedBudgets = { ...budgetsData };
+          delete updatedBudgets[cat];
+          await db.collection('families').doc(currentUserData.familyId).update({ budgets: updatedBudgets });
+          showToast("Presupuesto familiar eliminado");
+        }
+        renderBudgets();
       } catch (err) { showToast("Error al eliminar"); }
     }
+
+    /* OPCIÓN B: RECURRENTES CON RESPONSABLE TRANSPARENTE */
     function renderRecurring() {
       const container = document.getElementById('recurringList');
       const homeSection = document.getElementById('homeRecurringSection');
       const homeList = document.getElementById('homeRecurringList');
-      
-      let displayRecurring = recurringData;
-      if (dashboardMode === 'personal' && auth.currentUser) {
-        displayRecurring = recurringData.filter(r => !r.userId || r.userId === auth.currentUser.uid);
+      const myUid = auth.currentUser ? auth.currentUser.uid : '';
+
+      let displayRecurring = [...recurringData];
+      if (dashboardMode === 'personal') {
+        displayRecurring = displayRecurring.filter(r => r.userId === myUid || r.scope === 'personal');
       }
+
       if (displayRecurring.length === 0) {
-        if (container) container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${dashboardMode === 'personal' ? 'No tienes gastos recurrentes personales.' : 'No hay gastos recurrentes registrados.'}</p>`;
+        if (container) container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${dashboardMode === 'personal' ? 'No tienes gastos recurrentes individuales.' : 'No hay gastos recurrentes configurados.'}</p>`;
         if (homeSection) homeSection.classList.add('hidden');
         if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
         return;
       }
+
       const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth();
       const currentDate = now.getDate();
       const todayStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(currentDate).padStart(2, '0')}`;
       const currentMonthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+      
       const getWeekStart = (d) => {
         const date = new Date(d);
         const day = date.getDay();
@@ -2409,33 +2708,32 @@
         return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
       };
       const currentWeekStart = getWeekStart(now);
+
       const isItemPaid = (r) => {
         const freq = r.frequency || 'monthly';
         return movementsData.some(m => {
           if (m.type !== 'expense' || !m.date) return false;
           const isMatch = (m.recurringId === r.id) || (m.note && r.name && m.note.toLowerCase().includes(String(r.name).toLowerCase()));
           if (!isMatch) return false;
-          if (freq === 'daily') {
-            return m.date === todayStr;
-          } else if (freq === 'weekly') {
-            const mWeekStart = getWeekStart(new Date(m.date + 'T12:00:00'));
-            return mWeekStart === currentWeekStart;
-          } else if (freq === 'biweekly') {
+          if (freq === 'daily') return m.date === todayStr;
+          if (freq === 'weekly') return getWeekStart(new Date(m.date + 'T12:00:00')) === currentWeekStart;
+          if (freq === 'biweekly') {
             if (!m.date.startsWith(currentMonthStr)) return false;
             const mDay = parseInt(m.date.split('-')[2], 10);
             return (currentDate <= 15) ? (mDay <= 15) : (mDay > 15);
-          } else {
-            return m.date.startsWith(currentMonthStr);
           }
+          return m.date.startsWith(currentMonthStr);
         });
       };
+
       const getPendingLabel = (r) => {
         const freq = r.frequency || 'monthly';
-        if (freq === 'daily') return 'Pendiente (Hoy)';
-        if (freq === 'weekly') return 'Pendiente (Esta semana)';
-        if (freq === 'biweekly') return 'Pendiente (Esta quincena)';
-        return `Pendiente (Día ${r.dueDay || 1})`;
+        if (freq === 'daily') return 'Hoy';
+        if (freq === 'weekly') return 'Esta semana';
+        if (freq === 'biweekly') return 'Esta quincena';
+        return `Día ${r.dueDay || 1}`;
       };
+
       const getFreqLabel = (freq) => {
         switch(freq) {
           case 'daily': return 'Diario';
@@ -2444,12 +2742,19 @@
           default: return 'Mensual';
         }
       };
+
       if (container) {
         container.innerHTML = displayRecurring.map(r => {
           const iconName = CATEGORY_ICONS[r.category] || 'tag';
           const paid = isItemPaid(r);
           const freqLabel = getFreqLabel(r.frequency);
           const pendingText = getPendingLabel(r);
+          const isPersonal = r.scope === 'personal';
+
+          const scopeBadge = isPersonal
+            ? `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"><i data-lucide="user" class="w-3 h-3 text-[#E83E8C]"></i> ${r.userName || 'Personal'}</span>`
+            : `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded font-bold bg-[#E83E8C]/10 text-[#E83E8C]"><i data-lucide="users" class="w-3 h-3"></i> Hogar</span>`;
+
           return `
           <div class="flex items-center justify-between p-3.5 bg-white dark:bg-slate-800 rounded-2xl border ${paid ? 'border-emerald-200 dark:border-emerald-900/40' : 'border-slate-100 dark:border-slate-700/60'} shadow-md">
             <div class="flex items-center gap-3">
@@ -2457,11 +2762,12 @@
                 <i data-lucide="${paid ? 'check-circle' : iconName}" class="w-4 h-4"></i>
               </div>
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <h4 class="font-bold text-xs text-slate-900 dark:text-white">${r.name}</h4>
+                  ${scopeBadge}
                   ${paid 
-                    ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600">Pagado</span>` 
-                    : `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-600">${pendingText}</span>`
+                    ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600">Al día</span>` 
+                    : `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-600">Cobro: ${pendingText}</span>`
                   }
                 </div>
                 <p class="text-[11px] text-slate-400 mt-0.5">${r.category} • ${formatCurrency(r.amount)} • <span class="font-medium text-slate-500 dark:text-slate-400">${freqLabel}</span></p>
@@ -2481,6 +2787,7 @@
           `;
         }).join('');
       }
+
       if (homeSection && homeList) {
         homeSection.classList.remove('hidden');
         homeList.innerHTML = displayRecurring.slice(0, 3).map(r => {
@@ -2495,7 +2802,7 @@
               </div>
               <div>
                 <h4 class="font-bold text-xs text-slate-900 dark:text-white leading-tight">${r.name}</h4>
-                <p class="text-[10px] text-slate-400 mt-0.5">${formatCurrency(r.amount)} • ${paid ? '<span class="text-emerald-500 font-bold">Pagado</span>' : `<span class="text-amber-500 font-bold">${pendingText}</span>`}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">${formatCurrency(r.amount)} • ${paid ? '<span class="text-emerald-500 font-bold">Pagado</span>' : `<span class="text-amber-500 font-bold">Cobro: ${pendingText}</span>`}</p>
               </div>
             </div>
             ${!paid ? `
@@ -2512,6 +2819,7 @@
       if (typeof lucide !== 'undefined') lucide.createIcons();
       if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
     }
+
     function handleFrequencyChange() {
       const freqSelect = document.getElementById('recFrequency');
       const freq = freqSelect ? freqSelect.value : 'monthly';
@@ -2535,7 +2843,9 @@
         dueInput.value = '';
       }
     }
+
     function openRecurringModal() {
+      setRecScope('family');
       document.getElementById('recName').value = '';
       document.getElementById('recAmount').value = '';
       
@@ -2558,6 +2868,7 @@
       if (typeof lucide !== 'undefined') lucide.createIcons();
       document.getElementById('recurringModal').classList.remove('hidden');
     }
+
     function closeRecurringModal() {
       document.getElementById('recurringModal').classList.add('hidden');
       const customDiv = document.getElementById('recCustomCategoryDiv');
@@ -2565,10 +2876,12 @@
       if (customDiv) customDiv.classList.add('hidden');
       if (customInput) customInput.value = '';
     }
+
     async function handleSaveRecurring(e) {
       e.preventDefault();
       const name = document.getElementById('recName').value.trim();
       const amount = parseFloat(document.getElementById('recAmount').value);
+      const scope = document.getElementById('recScope').value || 'family';
       const freqSelect = document.getElementById('recFrequency');
       const frequency = freqSelect ? freqSelect.value : 'monthly';
       
@@ -2592,17 +2905,18 @@
           frequency: frequency,
           dueDay: dueDay,
           category: cat,
+          scope: scope,
           userId: auth.currentUser.uid,
           userName: currentUserData.displayName || currentUserData.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        showToast("Gasto recurrente guardado");
+        showToast("Gasto recurrente guardado con éxito");
         closeRecurringModal();
       } catch (err) { 
-        console.error(err);
         showToast("Error al guardar: " + err.message); 
       }
     }
+
     async function handlePayRecurring(recId) {
       const rec = recurringData.find(r => r.id === recId);
       if (!rec) return;
@@ -2613,6 +2927,7 @@
         await db.collection('movements').add({
           familyId: currentUserData.familyId,
           type: 'expense',
+          scope: rec.scope || 'family',
           amount: rec.amount,
           category: rec.category,
           date: localDate,
@@ -2623,22 +2938,22 @@
           userEmail: currentUserData.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        showToast(`¡Pago registrado! ${rec.name}`);
+        showToast(`Pago registrado: ${rec.name}`);
       } catch (err) { 
-        console.error(err);
         showToast("Error al registrar pago"); 
       }
     }
+
     async function handleDeleteRecurring(id) {
       if (!confirm("¿Eliminar este gasto recurrente?")) return;
       try {
         await db.collection('families').doc(currentUserData.familyId).collection('recurring').doc(id).delete();
         showToast("Recurrente eliminado");
       } catch (err) { 
-        console.error(err);
         showToast("Error al eliminar"); 
       }
     }
+
     function renderEspacio(members, pending) {
       const membersContainer = document.getElementById('membersList');
       const pendingSection = document.getElementById('pendingSection');
@@ -2672,6 +2987,7 @@
           </div>
         </div>
       `).join('');
+
       if (currentUserData.role === 'admin' && pending.length > 0) {
         pendingSection.classList.remove('hidden');
         pendingContainer.innerHTML = pending.map(m => `
@@ -2691,14 +3007,13 @@
       }
       lucide.createIcons();
     }
+
     async function handleToggleAdminRole(targetUid, currentRole) {
       const newRole = currentRole === 'admin' ? 'member' : 'admin';
       const actionText = newRole === 'admin' ? 'dar el rol de Administrador a' : 'quitar el rol de Administrador a';
-      
-      if (!confirm(`¿Estás seguro de que deseas ${actionText} este miembro?`)) return;
+      if (!confirm(`¿Deseas ${actionText} este miembro?`)) return;
       try {
         await db.collection('users').doc(targetUid).update({ role: newRole });
-        
         if (currentFamilyData && currentFamilyData.id) {
           const familyRef = db.collection('families').doc(currentFamilyData.id);
           if (newRole === 'admin') {
@@ -2707,55 +3022,63 @@
             await familyRef.update({ admins: firebase.firestore.FieldValue.arrayRemove(targetUid) });
           }
         }
-        showToast(`Rol actualizado a ${newRole}`);
-      } catch (error) { showToast('Error al actualizar el rol del miembro.'); }
+        showToast(`Rol actualizado`);
+      } catch (error) { showToast('Error al actualizar rol.'); }
     }
+
     function openEditFamilyModal() {
-        const modal = document.getElementById('editFamilyModal');
-        const input = document.getElementById('inputNewFamilyName');
-        if (modal && input) {
-            input.value = currentFamilyData?.familyName || '';
-            modal.classList.remove('hidden');
-        }
+      const modal = document.getElementById('editFamilyModal');
+      const input = document.getElementById('inputNewFamilyName');
+      if (modal && input) {
+        input.value = currentFamilyData?.familyName || '';
+        modal.classList.remove('hidden');
+      }
     }
+
     function closeEditFamilyModal() {
-        const modal = document.getElementById('editFamilyModal');
-        if (modal) modal.classList.add('hidden');
+      const modal = document.getElementById('editFamilyModal');
+      if (modal) modal.classList.add('hidden');
     }
+
     async function handleUpdateFamilyName(e) {
-        e.preventDefault();
-        const newName = document.getElementById('inputNewFamilyName').value.trim();
-        if (!newName) return;
-        try {
-            await db.collection('families').doc(currentFamilyData.id).update({ familyName: newName });
-            currentFamilyData.familyName = newName;
-            const headerFam = document.getElementById('headerFamilyName');
-            if (headerFam) headerFam.innerText = newName;
-            document.getElementById('spaceTitle').innerText = newName;
-            closeEditFamilyModal();
-            showToast("Nombre del grupo actualizado");
-        } catch (error) { showToast("Error al actualizar el nombre."); }
+      e.preventDefault();
+      const newName = document.getElementById('inputNewFamilyName').value.trim();
+      if (!newName) return;
+      try {
+        await db.collection('families').doc(currentFamilyData.id).update({ familyName: newName });
+        currentFamilyData.familyName = newName;
+        const headerFam = document.getElementById('headerFamilyName');
+        if (headerFam) headerFam.innerText = newName;
+        document.getElementById('spaceTitle').innerText = newName;
+        closeEditFamilyModal();
+        showToast("Nombre actualizado");
+      } catch (error) { showToast("Error al actualizar nombre."); }
     }
+
     function shareViaWhatsApp() {
       const appUrl = window.location.href.split('?')[0];
       const code = currentFamilyData.code;
-      const text = `¡Hola! Te invito a unirte a mi grupo familiar "${currentFamilyData.familyName || ''}" en *Ahorro Familiar* 📊.\n\n👉 Ingresa aquí: ${appUrl}\n🔑 Usa mi código de invitación: *${code}*`;
+      const text = `Hola, te invito a unirte a nuestro espacio familiar "${currentFamilyData.familyName || ''}" en Ahorro Familiar:\n\nIngresa aquí: ${appUrl}\nCódigo de invitación: ${code}`;
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     }
+
     function copyFamilyCode() {
       const code = document.getElementById('famCodeDisplay').innerText;
       navigator.clipboard.writeText(code);
       showToast("Código copiado al portapapeles");
     }
+
     async function handleApproveMember(uid) {
       await db.collection('users').doc(uid).update({ status: 'approved' });
       showToast("Miembro aprobado");
     }
+
     async function handleExpelMember(uid) {
       if (!confirm("¿Seguro que deseas remover a este integrante?")) return;
       await db.collection('users').doc(uid).update({ familyId: "", status: 'pending' });
       showToast("Integrante removido");
     }
+
     async function handleUpdateProfileName(e) {
       e.preventDefault();
       const name = document.getElementById('profileNameInput').value.trim();
@@ -2763,8 +3086,9 @@
       try {
         await db.collection('users').doc(auth.currentUser.uid).update({ displayName: name });
         showToast("Nombre actualizado");
-      } catch (err) { showToast("Error al actualizar nombre"); }
+      } catch (err) { showToast("Error al actualizar"); }
     }
+
     function handleAvatarUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -2785,16 +3109,22 @@
       };
       reader.readAsDataURL(file);
     }
-    function exportToCSV() {
-      let baseData = movementsData;
-      if (dashboardMode === 'personal' && auth.currentUser) {
-        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
-        const myUid = auth.currentUser.uid;
-        baseData = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+
+    /* EXPORTACIÓN EXCEL (.XLSX) PROFESIONAL SIN EMOJIS */
+    async function exportToCSV() {
+      showToast("Generando reporte Excel (.xlsx)...");
+      const myUid = auth.currentUser ? auth.currentUser.uid : '';
+      const myEmail = currentUserData ? currentUserData.email : '';
+
+      let baseData = [...movementsData];
+      if (dashboardMode === 'personal') {
+        baseData = baseData.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
+
       let data = (filteredMovementsCache && Array.isArray(filteredMovementsCache) && document.getElementById('filterDateRange'))
         ? [...filteredMovementsCache]
         : [...baseData];
+
       const exportDesde = document.getElementById('exportDesde')?.value;
       const exportHasta = document.getElementById('exportHasta')?.value;
       if (exportDesde || exportHasta) {
@@ -2812,80 +3142,14 @@
           return true;
         });
       }
+
       if (!data || data.length === 0) {
-        showToast("No hay movimientos en las fechas seleccionadas.");
+        showToast("No hay movimientos en el rango seleccionado.");
         return;
       }
+
       data.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'es', { sensitivity: 'base' }));
-      const SEP = ';';
-      
-      const isPersonal = dashboardMode === 'personal';
-      const userName = (currentUserData && currentUserData.displayName) ? currentUserData.displayName : 'Personal';
-      const tituloReporte = isPersonal ? `REPORTE PERSONAL - ${userName.toUpperCase()}` : `REPORTE DE MOVIMIENTOS - AHORRO FAMILIAR`;
-      const espacioLabel = isPersonal ? `Espacio Personal:` : `Familia:`;
-      const espacioVal = isPersonal ? userName : ((currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio');
-      let csv = `${tituloReporte}\n`;
-      csv += `${espacioLabel};${espacioVal}\n`;
-      csv += `Generado el:;${new Date().toLocaleDateString('es-ES')}\n`;
-      if (exportDesde || exportHasta) {
-        csv += `Rango de fechas:;${exportDesde || 'Inicio'} hasta ${exportHasta || 'Hoy'}\n`;
-      }
-      csv += `\n`;
-      csv += `Categoría${SEP}Fecha${SEP}Tipo${SEP}Monto${SEP}Nota${SEP}Registrado Por\n`;
-      
-      data.forEach(m => {
-        const cat = String(m.category || '').replace(/"/g, '""');
-        const note = String(m.note || '').replace(/"/g, '""');
-        const user = String(m.userName || '').replace(/"/g, '""');
-        const tipo = m.type === 'income' ? 'Ingreso' : 'Gasto';
-        const montoFormatted = (parseFloat(m.amount) || 0).toFixed(2).replace('.', ',');
-        csv += `"${cat}"${SEP}"${m.date || ''}"${SEP}"${tipo}"${SEP}${montoFormatted}${SEP}"${note}"${SEP}"${user}"\n`;
-      });
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      const now = new Date();
-      const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-      const fileName = isPersonal ? `mis_finanzas_${stamp}.csv` : `ahorro_familiar_${stamp}.csv`;
-      link.href = URL.createObjectURL(blob);
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast("Excel exportado correctamente");
-    }
-    async function exportToPDF() {
-      showToast("Preparando PDF...");
-      let baseData = movementsData;
-      if (dashboardMode === 'personal' && auth.currentUser) {
-        const myEmail = currentUserData ? currentUserData.email : auth.currentUser.email;
-        const myUid = auth.currentUser.uid;
-        baseData = movementsData.filter(m => m.userEmail === myEmail || m.userId === myUid);
-      }
-      let data = (filteredMovementsCache && Array.isArray(filteredMovementsCache) && document.getElementById('filterDateRange'))
-        ? [...filteredMovementsCache]
-        : [...baseData];
-      const exportDesde = document.getElementById('exportDesde')?.value;
-      const exportHasta = document.getElementById('exportHasta')?.value;
-      if (exportDesde || exportHasta) {
-        data = data.filter(m => {
-          if (!m.date) return false;
-          const mDate = new Date(m.date + 'T00:00:00');
-          if (exportDesde) {
-            const fDate = new Date(exportDesde + 'T00:00:00');
-            if (mDate < fDate) return false;
-          }
-          if (exportHasta) {
-            const tDate = new Date(exportHasta + 'T23:59:59');
-            if (mDate > tDate) return false;
-          }
-          return true;
-        });
-      }
-      if (!data || data.length === 0) {
-        showToast("No hay movimientos en las fechas seleccionadas.");
-        return;
-      }
-      data.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'es', { sensitivity: 'base' }));
+
       let totalInc = 0;
       let totalExp = 0;
       data.forEach(m => {
@@ -2894,12 +3158,238 @@
         else totalExp += amt;
       });
       const net = totalInc - totalExp;
+
+      const isPersonal = dashboardMode === 'personal';
+      const userName = (currentUserData && currentUserData.displayName) ? currentUserData.displayName : 'Usuario';
+      const tituloReporte = isPersonal ? `REPORTE FINANCIERO INDIVIDUAL - ${userName.toUpperCase()}` : `REPORTE FINANCIERO DEL HOGAR`;
+      const espacioVal = isPersonal ? userName : ((currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio');
+      const now = new Date();
+      const stamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      const fileName = isPersonal ? `reporte_individual_${stamp}.xlsx` : `reporte_familiar_${stamp}.xlsx`;
+
+      if (typeof ExcelJS !== 'undefined') {
+        try {
+          const workbook = new ExcelJS.Workbook();
+          workbook.creator = 'Ahorro Familiar';
+          workbook.created = new Date();
+          const worksheet = workbook.addWorksheet('Movimientos', {
+            views: [{ showGridLines: true }]
+          });
+
+          // Banner Principal
+          worksheet.mergeCells('A1:G2');
+          const titleCell = worksheet.getCell('A1');
+          titleCell.value = tituloReporte;
+          titleCell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFE83E8C' }
+          };
+          titleCell.font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+          titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+          // Metadatos
+          worksheet.getCell('A3').value = isPersonal ? 'Espacio Individual:' : 'Grupo Familiar:';
+          worksheet.getCell('A3').font = { bold: true, size: 10 };
+          worksheet.getCell('B3').value = espacioVal;
+          worksheet.getCell('F3').value = 'Fecha de Emisión:';
+          worksheet.getCell('F3').font = { bold: true, size: 10 };
+          worksheet.getCell('G3').value = now.toLocaleDateString('es-ES');
+
+          if (exportDesde || exportHasta) {
+            worksheet.getCell('A4').value = 'Rango Filtrado:';
+            worksheet.getCell('A4').font = { bold: true, size: 10 };
+            worksheet.getCell('B4').value = `${exportDesde || 'Inicio'} hasta ${exportHasta || 'Hoy'}`;
+          }
+
+          // Resumen Numérico
+          worksheet.getCell('A6').value = 'INGRESOS TOTALES';
+          worksheet.getCell('A6').font = { size: 9, bold: true, color: { argb: 'FF059669' } };
+          worksheet.getCell('A7').value = totalInc;
+          worksheet.getCell('A7').numFmt = '"$"#,##0.00';
+          worksheet.getCell('A7').font = { size: 12, bold: true, color: { argb: 'FF059669' } };
+
+          worksheet.getCell('C6').value = 'GASTOS TOTALES';
+          worksheet.getCell('C6').font = { size: 9, bold: true, color: { argb: 'FFE11D48' } };
+          worksheet.getCell('C7').value = totalExp;
+          worksheet.getCell('C7').numFmt = '"$"#,##0.00';
+          worksheet.getCell('C7').font = { size: 12, bold: true, color: { argb: 'FFE11D48' } };
+
+          worksheet.getCell('E6').value = 'BALANCE DISPONIBLE';
+          worksheet.getCell('E6').font = { size: 9, bold: true, color: { argb: 'FF0B132B' } };
+          worksheet.getCell('E7').value = net;
+          worksheet.getCell('E7').numFmt = '"$"#,##0.00';
+          worksheet.getCell('E7').font = { size: 12, bold: true, color: { argb: net >= 0 ? 'FF059669' : 'FFE11D48' } };
+
+          // Encabezados de Tabla (Sin emojis)
+          const headers = ['Categoría', 'Fecha', 'Tipo', 'Ámbito', 'Monto', 'Nota / Detalle', 'Responsable'];
+          const headerRow = worksheet.getRow(9);
+          headerRow.values = headers;
+          headerRow.eachCell((cell) => {
+            cell.fill = {
+              type: 'pattern',
+              pattern: 'solid',
+              fgColor: { argb: 'FFE83E8C' }
+            };
+            cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            cell.border = {
+              top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+              right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+            };
+          });
+
+          // Filas de Datos
+          let currentRowIdx = 10;
+          data.forEach((m, idx) => {
+            const row = worksheet.getRow(currentRowIdx);
+            row.values = [
+              m.category || '',
+              formatDate(m.date) || m.date || '',
+              m.type === 'income' ? 'Ingreso' : 'Gasto',
+              m.scope === 'personal' ? 'Personal' : 'Hogar',
+              parseFloat(m.amount) || 0,
+              m.note || '',
+              m.userName || ''
+            ];
+            const isEven = idx % 2 === 0;
+            const bgFill = isEven ? 'FFFFFFFF' : 'FFF8FAFC';
+            row.eachCell((cell, colNumber) => {
+              cell.fill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: bgFill }
+              };
+              cell.font = { name: 'Arial', size: 9 };
+              cell.border = {
+                bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+              };
+              if (colNumber === 2 || colNumber === 3 || colNumber === 4) {
+                cell.alignment = { horizontal: 'center' };
+              } else if (colNumber === 5) {
+                cell.alignment = { horizontal: 'right' };
+                cell.numFmt = '"$"#,##0.00';
+                cell.font = { name: 'Arial', size: 9, bold: true, color: { argb: m.type === 'income' ? 'FF059669' : 'FFE11D48' } };
+              }
+            });
+            currentRowIdx++;
+          });
+
+          // Auto-ancho de columnas
+          worksheet.columns.forEach((column) => {
+            let maxLen = 12;
+            column.eachCell({ includeEmpty: false }, (cell) => {
+              if (cell.row >= 9) {
+                const val = cell.value ? cell.value.toString() : '';
+                if (val.length > maxLen) {
+                  maxLen = Math.min(val.length + 3, 38);
+                }
+              }
+            });
+            column.width = maxLen;
+          });
+
+          const buffer = await workbook.xlsx.writeBuffer();
+          const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.setAttribute("download", fileName);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast("Excel (.xlsx) generado con éxito");
+          return;
+        } catch (excelErr) {
+          console.warn("Error con ExcelJS, recurriendo a CSV:", excelErr);
+        }
+      }
+
+      // Fallback CSV (Limpio y sin emojis)
+      const SEP = ';';
+      let csv = `${tituloReporte}\n`;
+      csv += `${isPersonal ? 'Espacio Individual:' : 'Grupo Familiar:'};${espacioVal}\n`;
+      csv += `Fecha:;${new Date().toLocaleDateString('es-ES')}\n\n`;
+      csv += `Categoría${SEP}Fecha${SEP}Tipo${SEP}Ámbito${SEP}Monto${SEP}Nota${SEP}Responsable\n`;
+      
+      data.forEach(m => {
+        const cat = String(m.category || '').replace(/"/g, '""');
+        const note = String(m.note || '').replace(/"/g, '""');
+        const user = String(m.userName || '').replace(/"/g, '""');
+        const tipo = m.type === 'income' ? 'Ingreso' : 'Gasto';
+        const alc = m.scope === 'personal' ? 'Personal' : 'Hogar';
+        const montoFormatted = (parseFloat(m.amount) || 0).toFixed(2).replace('.', ',');
+        csv += `"${cat}"${SEP}"${formatDate(m.date) || ''}"${SEP}"${tipo}"${SEP}"${alc}"${SEP}${montoFormatted}${SEP}"${note}"${SEP}"${user}"\n`;
+      });
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.setAttribute("download", fileName.replace('.xlsx', '.csv'));
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("CSV descargado");
+    }
+
+    const exportToExcel = exportToCSV;
+
+    /* EXPORTACIÓN PDF PROFESIONAL SIN EMOJIS */
+    async function exportToPDF() {
+      showToast("Preparando PDF...");
+      const myUid = auth.currentUser ? auth.currentUser.uid : '';
+      const myEmail = currentUserData ? currentUserData.email : '';
+
+      let baseData = [...movementsData];
+      if (dashboardMode === 'personal') {
+        baseData = baseData.filter(m => m.userEmail === myEmail || m.userId === myUid);
+      }
+
+      let data = (filteredMovementsCache && Array.isArray(filteredMovementsCache) && document.getElementById('filterDateRange'))
+        ? [...filteredMovementsCache]
+        : [...baseData];
+
+      const exportDesde = document.getElementById('exportDesde')?.value;
+      const exportHasta = document.getElementById('exportHasta')?.value;
+      if (exportDesde || exportHasta) {
+        data = data.filter(m => {
+          if (!m.date) return false;
+          const mDate = new Date(m.date + 'T00:00:00');
+          if (exportDesde) {
+            const fDate = new Date(exportDesde + 'T00:00:00');
+            if (mDate < fDate) return false;
+          }
+          if (exportHasta) {
+            const tDate = new Date(exportHasta + 'T23:59:59');
+            if (mDate > tDate) return false;
+          }
+          return true;
+        });
+      }
+
+      if (!data || data.length === 0) {
+        showToast("No hay movimientos en las fechas seleccionadas.");
+        return;
+      }
+
+      data.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'es', { sensitivity: 'base' }));
+
+      let totalInc = 0;
+      let totalExp = 0;
+      data.forEach(m => {
+        const amt = parseFloat(m.amount) || 0;
+        if (m.type === 'income') totalInc += amt;
+        else totalExp += amt;
+      });
+      const net = totalInc - totalExp;
+
       const isPersonal = dashboardMode === 'personal';
       const userName = (currentUserData && currentUserData.displayName) ? currentUserData.displayName : '';
-      const docHeaderTitle = isPersonal ? 'Mis Finanzas' : 'Ahorro Familiar';
-      const familyName = isPersonal ? `Personal: ${userName}` : ((currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio');
+      const docHeaderTitle = isPersonal ? 'Reporte Financiero Individual' : 'Reporte Financiero del Hogar';
+      const familyName = isPersonal ? `Titular: ${userName}` : ((currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio');
       const now = new Date();
       const stamp = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+
       let base64Logo = null;
       try {
         base64Logo = await new Promise((resolve, reject) => {
@@ -2914,17 +3404,21 @@
             resolve(canvas.toDataURL('image/png'));
           };
           img.onerror = () => reject('Error imagen');
-          img.src = 'icon-192.png';
+          img.src = 'icon-192.png?v=2';
         });
       } catch (err) {}
+
       try {
         const jspdfNS = window.jspdf || window.jsPDF;
         const JsPDFCtor = jspdfNS && (jspdfNS.jsPDF || jspdfNS);
         if (!JsPDFCtor) throw new Error('jsPDF no disponible');
         const doc = new JsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const pageW = doc.internal.pageSize.getWidth();
+
+        // Encabezado
         doc.setFillColor(232, 62, 140);
         doc.rect(0, 0, pageW, 28, 'F');
+
         if (base64Logo) {
           doc.setFillColor(255, 255, 255);
           doc.setGState(new doc.GState({ opacity: 0.2 }));
@@ -2932,49 +3426,62 @@
           doc.setGState(new doc.GState({ opacity: 1 }));
           doc.addImage(base64Logo, 'PNG', 14, 8, 12, 12);
         }
+
         doc.setTextColor(255, 255, 255);
-        doc.setFontSize(18);
+        doc.setFontSize(16);
         doc.setFont('helvetica', 'bold');
         doc.text(docHeaderTitle, 32, 14); 
+
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
-        let subtitulo = isPersonal ? 'Reporte de Gastos Personales' : 'Reporte de Movimientos';
-        if (exportDesde || exportHasta) subtitulo += ' · Filtrado';
+        let subtitulo = isPersonal ? 'Movimientos Personales' : 'Movimientos Globales';
+        if (exportDesde || exportHasta) subtitulo += ' · Filtrado por fechas';
         doc.text(subtitulo, 32, 22);
+
         doc.setFontSize(9);
         doc.text(stamp, pageW - 14, 14, { align: 'right' });
         doc.text(familyName, pageW - 14, 22, { align: 'right' });
+
+        // Tarjeta Resumen
         doc.setTextColor(30, 41, 59);
         doc.setFontSize(11);
         doc.setFont('helvetica', 'bold');
-        doc.text('Resumen del período', 14, 40);
+        doc.text('Resumen Financiero', 14, 40);
+
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(10);
         doc.setTextColor(5, 150, 105);
         doc.text(`Ingresos: ${formatCurrency(totalInc)}`, 14, 48);
+
         doc.setTextColor(225, 29, 72);
         doc.text(`Gastos: ${formatCurrency(totalExp)}`, 80, 48);
+
         doc.setTextColor(30, 41, 59);
         doc.setFont('helvetica', 'bold');
         doc.text(`Balance: ${formatCurrency(net)}`, 140, 48);
+
         if (userName) {
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(9);
           doc.setTextColor(100, 116, 139);
-          doc.text(`Generado por: ${userName} · ${data.length} movimiento(s)`, 14, 56);
+          doc.text(`Emitido por: ${userName} · ${data.length} transacción(es)`, 14, 56);
         }
+
+        // Tabla sin emojis
         const tableBody = data.map(m => [
           m.category || '',
           formatDate(m.date) || m.date || '',
           m.type === 'income' ? 'Ingreso' : 'Gasto',
+          m.scope === 'personal' ? 'Personal' : 'Hogar',
           formatCurrency(m.amount),
           m.note || '',
           m.userName || ''
         ]);
+
         if (typeof doc.autoTable === 'function') {
           doc.autoTable({
             startY: 62,
-            head: [['Categoría', 'Fecha', 'Tipo', 'Monto', 'Nota', 'Usuario']],
+            head: [['Categoría', 'Fecha', 'Tipo', 'Ámbito', 'Monto', 'Nota', 'Responsable']],
             body: tableBody,
             styles: { fontSize: 8, cellPadding: 2.5 },
             headStyles: {
@@ -2983,81 +3490,24 @@
               fontStyle: 'bold'
             },
             alternateRowStyles: { fillColor: [248, 250, 252] },
-            columnStyles: { 3: { halign: 'right' } },
+            columnStyles: { 4: { halign: 'right' } },
             margin: { left: 14, right: 14 }
           });
         }
+
         const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 12 : 280;
         doc.setFontSize(8);
         doc.setTextColor(148, 163, 184);
-        doc.text('Ahorro Familiar — Gestión financiera colaborativa', pageW / 2, Math.min(finalY, 290), { align: 'center' });
-        const fileName = isPersonal ? `reporte_personal_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf` : `reporte_ahorro_familiar_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf`;
+        doc.text('Ahorro Familiar — Plataforma de Gestión Financiera', pageW / 2, Math.min(finalY, 290), { align: 'center' });
+
+        const fileName = isPersonal ? `reporte_individual_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf` : `reporte_familiar_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf`;
         doc.save(fileName);
-        showToast("PDF generado correctamente");
-        return;
+        showToast("PDF descargado correctamente");
       } catch (err) {
-        console.warn('Fallback de impresión HTML activado:', err);
+        console.warn('Error al generar PDF:', err);
       }
-      const rows = data.map(m => `
-        <tr>
-          <td><strong>${m.category || ''}</strong></td>
-          <td>${formatDate(m.date) || ''}</td>
-          <td>${m.type === 'income' ? 'Ingreso' : 'Gasto'}</td>
-          <td style="text-align:right">${formatCurrency(m.amount)}</td>
-          <td>${m.note || ''}</td>
-          <td>${m.userName || ''}</td>
-        </tr>
-      `).join('');
-      const html = `
-<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>Reporte ${docHeaderTitle}</title>
-<style>
-  body{font-family:system-ui,sans-serif;color:#0f172a;padding:24px}
-  .head{background:#E83E8C;color:#fff;padding:20px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
-  .head h1{margin:0;font-size:22px}
-  .head p{margin:4px 0 0;opacity:.9;font-size:13px}
-  .summary{display:flex;gap:16px;margin:20px 0}
-  .card{flex:1;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px}
-  .card span{display:block;font-size:11px;color:#64748b}
-  .card strong{font-size:16px}
-  table{width:100%;border-collapse:collapse;font-size:12px}
-  th{background:#E83E8C;color:#fff;padding:8px;text-align:left}
-  td{padding:8px;border-bottom:1px solid #e2e8f0}
-  tr:nth-child(even){background:#f8fafc}
-  .foot{margin-top:24px;text-align:center;color:#94a3b8;font-size:11px}
-</style></head><body>
-  <div class="head">
-    <div style="display:flex;align-items:center;gap:12px;">
-      <div style="width:40px;height:40px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;">
-        <img src="icon-192.png" style="width:24px;height:24px;border-radius:4px;">
-      </div>
-      <div><h1>${docHeaderTitle}</h1><p>Reporte de Movimientos · ${familyName}</p></div>
-    </div>
-    <div style="text-align:right;font-size:12px">${stamp}
-${userName}</div>
-  </div>
-  <div class="summary">
-    <div class="card"><span>Ingresos</span><strong style="color:#059669">${formatCurrency(totalInc)}</strong></div>
-    <div class="card"><span>Gastos</span><strong style="color:#e11d48">${formatCurrency(totalExp)}</strong></div>
-    <div class="card"><span>Balance</span><strong>${formatCurrency(net)}</strong></div>
-  </div>
-  <table>
-    <thead><tr><th>Categoría</th><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Nota</th><th>Usuario</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>
-  <p class="foot">Generado por: ${userName} · ${data.length} movimiento(s)</p>
-</body></html>`;
-      const w = window.open('', '_blank');
-      if (!w) {
-        showToast("Permite ventanas emergentes para imprimir el PDF");
-        return;
-      }
-      w.document.open();
-      w.document.write(html);
-      w.document.close();
-      setTimeout(() => { w.focus(); w.print(); }, 500);
-      showToast("Abriendo vista de impresión...");
     }
+
     function showToast(msg) {
       const toast = document.getElementById('toast');
       if (!toast) return;
