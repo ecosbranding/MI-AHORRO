@@ -138,6 +138,14 @@
           </div>
         </div>
 
+       <!-- Enlace Recuperar Contraseña -->
+          <div class="flex justify-end pt-1">
+              <button type="button" id="btnForgotPass" class="text-[11px] font-medium text-slate-500 hover:text-[#E83E8C] dark:text-slate-400 dark:hover:text-[#E83E8C] flex items-center gap-1 transition-colors">
+                <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+                  <span>¿Olvidaste tu contraseña?</span>
+                </button>
+              </div>
+
         <!-- Opciones de Registro -->
         <div id="fieldRegisterOptions" class="hidden space-y-3 pt-2 border-t border-slate-100 dark:border-slate-700/60">
           <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block">¿Cómo deseas unirte?</span>
@@ -1025,6 +1033,93 @@
         <button onclick="closeCategoryPicker()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="categoryPickerList" class="overflow-y-auto space-y-1.5 pr-1 flex-1 no-scrollbar"></div>
+    </div>
+  </div>
+
+    <!-- MODAL: RECUPERAR CONTRASEÑA (LOGIN) -->
+  <div class="modal fade" id="forgotPassModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h6 class="modal-title fw-bold text-dark d-flex align-items-center">
+            <i data-lucide="key-round" class="icon-sm text-pink me-2"></i>Recuperar Contraseña
+          </h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small mb-3">
+            Ingresa tu correo y te enviaremos un enlace seguro para que puedas reescribir tu contraseña o crear una nueva.
+          </p>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Correo Electrónico</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i data-lucide="mail" class="icon-sm text-muted"></i></span>
+              <input type="email" id="forgotEmail" class="form-control" placeholder="ejemplo@correo.com">
+            </div>
+          </div>
+          <button type="button" id="btnSendResetEmail" class="btn btn-pink w-100">
+            <i data-lucide="send" class="icon-sm me-1"></i>Enviar Enlace
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- MODAL 1: RECUPERAR CONTRASEÑA (DESDE EL LOGIN) -->
+  <div id="forgotPassModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 border border-slate-100 dark:border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-[#E83E8C]"></i>
+          Recuperar Contraseña
+        </h3>
+        <button type="button" onclick="closeForgotPassModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Ingresa tu correo y te enviaremos un enlace seguro para que puedas reescribir tu contraseña o crear una nueva.
+      </p>
+      <div class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Correo Electrónico</label>
+        <input type="email" id="forgotEmail" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none text-slate-800 dark:text-white" placeholder="ejemplo@correo.com">
+      </div>
+      <button type="button" id="btnSendResetEmail" class="w-full py-2.5 bg-[#E83E8C] hover:bg-[#d6337c] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5">
+        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+        <span>Enviar Enlace</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ACTUALIZAR CONTRASEÑA (DESDE ADENTRO) -->
+  <div id="changePassModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-5 space-y-4 border border-slate-100 dark:border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-[#E83E8C]"></i>
+          Actualizar Contraseña
+        </h3>
+        <button type="button" onclick="closeChangePassModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        Ingresa tu nueva contraseña para actualizar tu acceso directamente.
+      </p>
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Nueva Contraseña</label>
+          <input type="password" id="newPassInput" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none text-slate-800 dark:text-white" placeholder="Mínimo 6 caracteres">
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Confirmar Contraseña</label>
+          <input type="password" id="confirmNewPassInput" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none text-slate-800 dark:text-white" placeholder="Repite la contraseña">
+        </div>
+      </div>
+      <button type="button" id="btnSaveNewPass" class="w-full py-2.5 bg-[#E83E8C] hover:bg-[#d6337c] text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5">
+        <i data-lucide="check" class="w-3.5 h-3.5"></i>
+        <span>Guardar Contraseña</span>
+      </button>
     </div>
   </div>
 
@@ -3597,6 +3692,131 @@
         toast.classList.add('opacity-0');
       }, 3500);
     }
+      /* =========================================================
+       RECUPERACIÓN Y ACTUALIZACIÓN DE CONTRASEÑA
+       ========================================================= */
+
+    // 1. Abrir modal para recuperar contraseña (desde el Login)
+    document.getElementById('btnForgotPass')?.addEventListener('click', () => {
+      const emailTyped = document.getElementById('authEmail')?.value.trim() || '';
+      const forgotInput = document.getElementById('forgotEmail');
+      if (forgotInput) forgotInput.value = emailTyped;
+      
+      const modal = document.getElementById('forgotPassModal');
+      if (modal) modal.classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+
+    function closeForgotPassModal() {
+      const modal = document.getElementById('forgotPassModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // 2. Enviar correo de restablecimiento de contraseña vía Firebase
+    document.getElementById('btnSendResetEmail')?.addEventListener('click', async () => {
+      const email = document.getElementById('forgotEmail')?.value.trim();
+      const btn = document.getElementById('btnSendResetEmail');
+
+      if (!email) {
+        showToast("Por favor ingresa tu correo electrónico");
+        return;
+      }
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = "Enviando enlace...";
+        }
+
+        // Firebase Auth envía el correo con el enlace
+        await auth.sendPasswordResetEmail(email);
+
+        closeForgotPassModal();
+        showToast("Enlace enviado. Revisa tu correo o carpeta de spam.");
+      } catch (error) {
+        console.error("Error al enviar reset password:", error);
+        let msg = "No se pudo enviar el correo.";
+        if (error.code === 'auth/user-not-found') {
+          msg = "No existe ninguna cuenta con este correo.";
+        } else if (error.code === 'auth/invalid-email') {
+          msg = "El formato de correo no es válido.";
+        } else if (error.code === 'auth/too-many-requests') {
+          msg = "Muchos intentos. Espera unos minutos e intenta de nuevo.";
+        }
+        showToast(msg);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="send" class="w-4 h-4 inline me-1"></i>Enviar Enlace`;
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+      }
+    });
+
+    // 3. Abrir modal para actualizar contraseña (usuario logueado)
+    document.getElementById('btnOpenChangePass')?.addEventListener('click', () => {
+      const p1 = document.getElementById('newPassInput');
+      const p2 = document.getElementById('confirmNewPassInput');
+      if (p1) p1.value = '';
+      if (p2) p2.value = '';
+
+      const modal = document.getElementById('changePassModal');
+      if (modal) modal.classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    });
+
+    function closeChangePassModal() {
+      const modal = document.getElementById('changePassModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // 4. Guardar nueva contraseña en la cuenta activa
+    document.getElementById('btnSaveNewPass')?.addEventListener('click', async () => {
+      const newPass = document.getElementById('newPassInput')?.value;
+      const confirmPass = document.getElementById('confirmNewPassInput')?.value;
+      const btn = document.getElementById('btnSaveNewPass');
+
+      if (!newPass || newPass.length < 6) {
+        showToast("La contraseña debe tener mínimo 6 caracteres");
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        showToast("Las contraseñas no coinciden");
+        return;
+      }
+
+      const user = auth.currentUser;
+      if (!user) {
+        showToast("No hay una sesión activa");
+        return;
+      }
+
+      try {
+        if (btn) {
+          btn.disabled = true;
+          btn.innerText = "Guardando...";
+        }
+
+        await user.updatePassword(newPass);
+
+        closeChangePassModal();
+        showToast("Contraseña actualizada con éxito");
+      } catch (error) {
+        console.error("Error al actualizar contraseña:", error);
+        if (error.code === 'auth/requires-recent-login') {
+          showToast("Por seguridad, vuelve a iniciar sesión antes de cambiarla.");
+        } else {
+          showToast("Error: " + error.message);
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 inline me-1"></i>Guardar Contraseña`;
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+      }
+    });
   </script>
 </body>
 </html>
