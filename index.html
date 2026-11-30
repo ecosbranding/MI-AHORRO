@@ -430,6 +430,7 @@
             </div>
           </div>
         </div>
+
         <div id="fullMovementsList" class="space-y-2"></div>
       </section>
 
@@ -512,6 +513,7 @@
             </div>
             <span class="text-[10px] bg-[#E83E8C]/10 text-[#E83E8C] font-bold px-2 py-0.5 rounded-full">Código de Grupo</span>
           </div>
+
           <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
             <span id="famCodeDisplay" class="font-mono font-bold tracking-widest text-slate-800 dark:text-slate-200 text-sm">----</span>
             <div class="flex items-center gap-1.5">
@@ -554,11 +556,13 @@
               <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden">
             </label>
           </div>
+
           <div>
             <h3 id="profileNameDisplay" class="font-bold text-base text-slate-900 dark:text-white leading-tight">Usuario</h3>
             <p id="profileEmailDisplay" class="text-xs text-slate-400 mt-0.5">correo@ejemplo.com</p>
             <span id="profileRoleBadge" class="inline-block mt-2 px-2.5 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full text-[10px] font-bold tracking-wider">MIEMBRO</span>
           </div>
+
           <form onsubmit="handleUpdateProfileName(event)" class="pt-3 border-t border-slate-100 dark:border-slate-700/60 flex items-center gap-2">
             <input type="text" id="profileNameInput" placeholder="Tu nombre..." class="flex-1 px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
             <button type="submit" class="px-3.5 py-2 bg-[#E83E8C] hover:bg-[#c72d73] text-white text-xs font-bold rounded-xl transition-all">Guardar</button>
@@ -656,6 +660,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+
       <form id="movementForm" onsubmit="handleSaveMovement(event)" class="space-y-3">
         <input type="hidden" id="movId">
         <input type="hidden" id="movType" value="expense">
@@ -736,6 +741,7 @@
         <h3 class="font-bold text-sm text-slate-900 dark:text-white">Nueva Meta de Ahorro</h3>
         <button onclick="closeGoalModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+
       <form onsubmit="handleSaveGoal(event)" class="space-y-3">
         <input type="hidden" id="goalScope" value="family">
         
@@ -778,6 +784,7 @@
         <h3 class="font-bold text-sm text-slate-900 dark:text-white">Abonar a la Meta</h3>
         <button onclick="closeGoalDepositModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+
       <form onsubmit="handleDepositGoal(event)" class="space-y-3">
         <input type="hidden" id="depositGoalId">
         <div>
@@ -798,6 +805,7 @@
         <h3 class="font-bold text-sm text-slate-900 dark:text-white">Límite de Presupuesto</h3>
         <button onclick="closeBudgetModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+
       <form onsubmit="handleSaveBudget(event)" class="space-y-3">
         <input type="hidden" id="budgetScope" value="family">
         
@@ -853,6 +861,7 @@
         <h3 class="font-bold text-sm text-slate-900 dark:text-white">Gasto Recurrente</h3>
         <button onclick="closeRecurringModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+
       <form onsubmit="handleSaveRecurring(event)" class="space-y-3">
         <input type="hidden" id="recScope" value="family">
         
@@ -873,11 +882,11 @@
 
         <div>
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Nombre del Servicio o Pago</label>
-          <input type="text" id="recName" required placeholder="Ej. Netflix, Renta, Internet" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
+          <input type="text" id="recName" required placeholder="Ej. Netflix, Renta, Internet, Pasaje diario" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
 
         <div>
-          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto Estimado ($)</label>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto Estimado por Período ($)</label>
           <input type="number" step="0.01" id="recAmount" required placeholder="15.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#E83E8C] outline-none">
         </div>
         
@@ -922,6 +931,62 @@
     </div>
   </div>
 
+  <!-- MODAL: PAGAR / ABONAR GASTO RECURRENTE (NUEVO: SOPORTE DE ABONOS PARCIALES) -->
+  <div id="payRecurringModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60 max-h-[90vh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700/60 pb-3">
+        <div>
+          <h3 id="payRecModalTitle" class="font-bold text-sm text-slate-900 dark:text-white">Abonar a Gasto Recurrente</h3>
+          <p id="payRecModalSubtitle" class="text-[11px] text-slate-400">Registrar pago parcial o total</p>
+        </div>
+        <button onclick="closePayRecurringModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="payRecurringForm" onsubmit="handleSaveRecurringPayment(event)" class="space-y-3">
+        <input type="hidden" id="payRecId">
+        <input type="hidden" id="payRecCategory">
+        <input type="hidden" id="payRecScope" value="family">
+
+        <!-- Resumen de estado del periodo -->
+        <div class="p-3 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-100 dark:border-slate-700/50 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Meta del período:</span>
+            <span id="payRecTargetDisplay" class="font-bold text-slate-900 dark:text-white">$0.00</span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Abonado hasta ahora:</span>
+            <span id="payRecPaidDisplay" class="font-bold text-emerald-600 dark:text-emerald-400">$0.00</span>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-200/60 dark:border-slate-800">
+            <span class="text-slate-600 dark:text-slate-300 font-bold">Resta por pagar:</span>
+            <span id="payRecRemainingDisplay" class="font-black text-[#E83E8C]">$0.00</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Monto a Abonar / Pagar ($)</label>
+          <input type="number" step="0.01" id="payRecAmount" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Fecha</label>
+          <input type="date" id="payRecDate" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+
+        <div>
+          <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Nota u Observación (Opcional)</label>
+          <input type="text" id="payRecNote" placeholder="Ej. Pasaje ida de la mañana" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-[#E83E8C] outline-none">
+        </div>
+
+        <button type="submit" class="w-full py-3 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white font-bold text-xs rounded-xl shadow-lg shadow-[#E83E8C]/20 transition-all-custom">
+          Confirmar Pago / Abono
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: EDITAR NOMBRE DE LA FAMILIA -->
   <div id="editFamilyModal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100 dark:border-slate-700/60">
@@ -929,6 +994,7 @@
         <h3 class="font-bold text-sm text-slate-900 dark:text-white">Renombrar Grupo</h3>
         <button onclick="closeEditFamilyModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
+
       <form onsubmit="handleUpdateFamilyName(event)" class="space-y-3">
         <div>
           <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300 block mb-1">Nuevo Nombre del Grupo</label>
@@ -962,7 +1028,7 @@
     </div>
   </div>
 
-    <script>
+<script>
     const firebaseConfig = {
       apiKey: "AIzaSyCQ3wAFbbNs0N2QXlBGNbtVU0MC9BD4K8A",
       authDomain: "mi-ahorro-40269.firebaseapp.com",
@@ -1014,6 +1080,7 @@
     let currentCategoryTarget = '';
     let dashboardMode = 'family'; // 'family' (Transparencia Total) | 'personal' (Mis Finanzas)
     let filteredMovementsCache = [];
+    let currentPayingRecurring = null;
 
     let unsubscribeFamily = null;
     let unsubscribeMovements = null;
@@ -1082,7 +1149,7 @@
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       updatePWAUIVisibility();
-      if (typeof showToast === 'function') showToast("¡Aplicación instalada con éxito!");
+      if (typeof showToast === 'function') showToast("Aplicación instalada con éxito");
     });
 
     async function triggerPWAInstall() {
@@ -1094,7 +1161,6 @@
       const ua = navigator.userAgent || navigator.vendor || window.opera;
       const isAndroid = /android/i.test(ua);
       const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-
       if (isAndroid) {
         if (typeof showToast === 'function') showToast("Descargando archivo APK...");
         const link = document.createElement('a');
@@ -1113,11 +1179,7 @@
           updatePWAUIVisibility();
         }
       } else {
-        if (typeof showToast === 'function') {
-          showToast("Haz clic en el icono de instalación en la barra del navegador.");
-        } else {
-          openInstallGuideModal();
-        }
+        openInstallGuideModal();
       }
     }
 
@@ -1218,7 +1280,6 @@
       if (typeof populateFilterCategory === 'function') populateFilterCategory();
       updatePWAUIVisibility();
       updateConnectionStatus(navigator.onLine);
-
       auth.onAuthStateChanged(async (user) => {
         if (user) {
           if (typeof isRegistering !== 'undefined' && isRegistering) return;
@@ -1242,11 +1303,11 @@
     });
 
     function normalizeEmail(email) { return (email || "").trim().toLowerCase(); }
-
+    
     function formatCurrency(num) {
       return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num || 0);
     }
-
+    
     function formatDate(dateStr) {
       if (!dateStr) return '';
       const parts = dateStr.split('-');
@@ -1349,7 +1410,6 @@
       const password = document.getElementById('authPassword').value;
       const authError = document.getElementById('authError');
       authError.classList.add('hidden');
-
       if (authMode === 'login') {
         try {
           await auth.signInWithEmailAndPassword(email, password);
@@ -1406,12 +1466,10 @@
             role = "member";
             status = "pending";
           }
-
           const cred = await auth.createUserWithEmailAndPassword(email, password);
           if (registerType === 'create') {
             await db.collection('families').doc(familyId).update({ admins: [cred.user.uid] });
           }
-
           const userData = {
             displayName: displayName,
             email: email,
@@ -1533,20 +1591,17 @@
       document.getElementById('profileEmailDisplay').innerText = currentUserData.email;
       document.getElementById('profileRoleBadge').innerText = currentUserData.role === 'admin' ? 'ADMINISTRADOR' : 'MIEMBRO';
       document.getElementById('profileNameInput').value = currentUserData.displayName || '';
-
       if (currentUserData.photoBase64) {
         document.getElementById('profileAvatar').innerHTML = `<img src="${currentUserData.photoBase64}" class="w-full h-full object-cover">`;
       } else {
         document.getElementById('profileAvatar').innerText = (currentUserData.displayName || 'U').charAt(0).toUpperCase();
       }
-
       const pendingBanner = document.getElementById('pendingWarningBanner');
       if (currentUserData.status === 'pending') {
         pendingBanner.classList.remove('hidden');
       } else {
         pendingBanner.classList.add('hidden');
       }
-
       cleanSubscriptions();
       if (currentUserData.familyId) {
         listenToFamily(currentUserData.familyId);
@@ -1555,7 +1610,6 @@
         listenToRecurring(currentUserData.familyId);
         listenToMembers(currentUserData.familyId);
       }
-
       updatePWAUIVisibility();
       updateConnectionStatus(navigator.onLine);
       showSection('secResumen');
@@ -1577,13 +1631,11 @@
       });
       const target = document.getElementById(secId);
       if (target) target.classList.remove('hidden');
-
       const navBtns = document.querySelectorAll('.nav-btn');
       navBtns.forEach(btn => {
         btn.classList.remove('text-[#E83E8C]');
         btn.classList.add('text-slate-400');
       });
-
       const activeNavMap = {
         'secResumen': 'navResumen',
         'secMovimientos': 'navMovimientos',
@@ -1599,7 +1651,6 @@
         activeBtn.classList.remove('text-slate-400');
         activeBtn.classList.add('text-[#E83E8C]');
       }
-
       if (secId === 'secResumen') {
         renderMemberChart();
         if (typeof renderCategoryChart === 'function') renderCategoryChart();
@@ -1613,21 +1664,17 @@
       }
     }
 
-    /* OPCIÓN B: HISTORIAL MENSUAL TRANSPARENTE */
+    /* HISTORIAL MENSUAL TRANSPARENTE */
     function renderMonthlyHistory() {
       const container = document.getElementById('monthlyHistoryList');
       if (!container) return;
-
       const myUid = auth.currentUser ? auth.currentUser.uid : '';
       const myEmail = currentUserData ? currentUserData.email : '';
       
-      // En modo Familiar: se computan TODOS los movimientos del hogar
-      // En modo Personal: solo los del usuario logueado
       let sourceData = [...movementsData];
       if (dashboardMode === 'personal') {
         sourceData = sourceData.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
-
       if (!sourceData || sourceData.length === 0) {
         container.innerHTML = `
           <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl text-center border border-slate-100 dark:border-slate-700/60">
@@ -1638,11 +1685,9 @@
         document.getElementById('histTotalBalance').innerText = formatCurrency(0);
         return;
       }
-
       const monthlyGroup = {};
       let totalGlobalInc = 0;
       let totalGlobalExp = 0;
-
       sourceData.forEach(m => {
         if (!m.date) return;
         const key = m.date.substring(0, 7);
@@ -1659,20 +1704,17 @@
         }
         monthlyGroup[key].count++;
       });
-
       const globalNet = totalGlobalInc - totalGlobalExp;
       document.getElementById('histTotalIngresos').innerText = formatCurrency(totalGlobalInc);
       document.getElementById('histTotalGastos').innerText = formatCurrency(totalGlobalExp);
       const totalBalEl = document.getElementById('histTotalBalance');
       totalBalEl.innerText = formatCurrency(globalNet);
       totalBalEl.className = `text-xs font-bold ${globalNet >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-
       const sortedKeys = Object.keys(monthlyGroup).sort().reverse();
       const monthNames = [
         "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
         "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
       ];
-
       container.innerHTML = sortedKeys.map(key => {
         const [yearStr, monthStr] = key.split('-');
         const monthIndex = parseInt(monthStr, 10) - 1;
@@ -1743,6 +1785,7 @@
           renderResumen();
           renderMovementsList();
           renderBudgets();
+          renderRecurring();
         });
     }
 
@@ -1880,32 +1923,43 @@
       if (typeof renderMonthlyHistory === 'function') renderMonthlyHistory();
     }
 
-    /* OPCIÓN B: RESUMEN FINANCIERO TOTAL CON RESPONSABILIDAD TRANSPARENTE */
+    /* RESUMEN FINANCIERO: BALANCE ACUMULADO CONTINUO + FLUJO DEL MES ACTUAL */
     function renderResumen() {
       const myUid = auth.currentUser ? auth.currentUser.uid : '';
       const myEmail = currentUserData ? currentUserData.email : '';
       
-      // En modo familiar: TODOS los movimientos (gastos comunes y personales) suman al total
-      // En modo personal: Únicamente lo que registró el usuario activo
       let visibleMovements = [...movementsData];
       if (dashboardMode === 'personal') {
         visibleMovements = visibleMovements.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
 
-      let totalInc = 0;
-      let totalExp = 0;
+      const now = new Date();
+      const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+      let allTimeInc = 0;
+      let allTimeExp = 0;
+      let monthlyInc = 0;
+      let monthlyExp = 0;
+
       visibleMovements.forEach(m => {
         const amt = parseFloat(m.amount) || 0;
-        if (m.type === 'income') totalInc += amt;
-        else if (m.type === 'expense') totalExp += amt;
+        if (m.type === 'income') {
+          allTimeInc += amt;
+          if (m.date && m.date.startsWith(currentMonthStr)) monthlyInc += amt;
+        } else if (m.type === 'expense') {
+          allTimeExp += amt;
+          if (m.date && m.date.startsWith(currentMonthStr)) monthlyExp += amt;
+        }
       });
 
-      document.getElementById('totalIncomesDisplay').innerText = formatCurrency(totalInc);
-      document.getElementById('totalExpensesDisplay').innerText = formatCurrency(totalExp);
+      // Flujo de ingresos y gastos del mes actual (se resetea el día 1 de cada mes)
+      document.getElementById('totalIncomesDisplay').innerText = formatCurrency(monthlyInc);
+      document.getElementById('totalExpensesDisplay').innerText = formatCurrency(monthlyExp);
       
-      const net = totalInc - totalExp;
+      // Balance Neto: se traslada y acumula indefinidamente de mes a mes
+      const netAvailable = allTimeInc - allTimeExp;
       const netEl = document.getElementById('netBalanceDisplay');
-      netEl.innerText = formatCurrency(net);
+      netEl.innerText = formatCurrency(netAvailable);
 
       const recentList = document.getElementById('recentMovementsList');
       if (recentList) {
@@ -1920,6 +1974,71 @@
       renderMemberChart(visibleMovements);
       renderCategoryChart(visibleMovements);
       renderSmartAlerts();
+    }
+
+    /* SISTEMA DE GESTIÓN DE PERÍODOS Y ESTADO DE RECURRENTES */
+    function getISOWeekKey(d) {
+      const date = new Date(d.getTime());
+      date.setHours(0, 0, 0, 0);
+      date.setDate(date.getDate() + 3 - (date.getDay() + 6) % 7);
+      const week1 = new Date(date.getFullYear(), 0, 4);
+      const weekNumber = 1 + Math.round(((date.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+      return `${date.getFullYear()}-W${String(weekNumber).padStart(2, '0')}`;
+    }
+
+    function getPeriodKey(freq, dateInput) {
+      const d = dateInput instanceof Date ? dateInput : new Date(dateInput + (dateInput.includes('T') ? '' : 'T12:00:00'));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = d.getDate();
+      const dayStr = String(day).padStart(2, '0');
+
+      switch (freq) {
+        case 'daily':
+          return `${y}-${m}-${dayStr}`;
+        case 'weekly':
+          return getISOWeekKey(d);
+        case 'biweekly':
+          return `${y}-${m}-${day <= 15 ? 'Q1' : 'Q2'}`;
+        case 'monthly':
+        default:
+          return `${y}-${m}`;
+      }
+    }
+
+    function getRecurringStatus(r) {
+      const freq = r.frequency || 'monthly';
+      const now = new Date();
+      const currentPeriodKey = getPeriodKey(freq, now);
+      const target = parseFloat(r.amount) || 0;
+
+      let paid = 0;
+      movementsData.forEach(m => {
+        if (m.type !== 'expense' || !m.date) return;
+        const isMatch = (m.recurringId && m.recurringId === r.id) ||
+          (m.note && r.name && m.note.toLowerCase().includes(String(r.name).toLowerCase()));
+        if (!isMatch) return;
+
+        const movPeriodKey = getPeriodKey(freq, m.date);
+        if (movPeriodKey === currentPeriodKey) {
+          paid += (parseFloat(m.amount) || 0);
+        }
+      });
+
+      const remaining = Math.max(0, target - paid);
+      const isPaid = paid >= target && target > 0;
+      const isPartial = paid > 0 && paid < target;
+      const percentage = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+
+      return {
+        currentPeriodKey,
+        paid,
+        target,
+        remaining,
+        isPaid,
+        isPartial,
+        percentage
+      };
     }
 
     function renderSmartAlerts() {
@@ -1956,19 +2075,13 @@
       });
 
       (recurringData || []).forEach(r => {
-        const name = r.name || 'Pago recurrente';
-        const alreadyPaid = movementsData.some(m =>
-          m.type === 'expense' &&
-          m.date && m.date.startsWith(currentMonthStr) &&
-          (
-            (m.note && r.name && m.note.toLowerCase().includes(String(r.name).toLowerCase())) ||
-            (m.category && r.category && m.category === r.category && Math.abs((parseFloat(m.amount)||0) - (parseFloat(r.amount)||0)) < 0.01)
-          )
-        );
-        if (!alreadyPaid) {
+        const status = getRecurringStatus(r);
+        if (!status.isPaid) {
+          const name = r.name || 'Pago recurrente';
+          const restText = status.isPartial ? `Abonado ${formatCurrency(status.paid)} / Resta ${formatCurrency(status.remaining)}` : formatCurrency(status.target);
           alerts.push({
             type: 'info', icon: 'repeat',
-            text: `Pago fijo pendiente: <strong>${name}</strong> (${formatCurrency(r.amount)}) • ${r.scope === 'personal' ? 'Responsable: ' + (r.userName || 'Personal') : 'Gasto del Hogar'}.`
+            text: `Pago fijo pendiente: <strong>${name}</strong> (${restText}) • ${r.scope === 'personal' ? 'Responsable: ' + (r.userName || 'Personal') : 'Gasto del Hogar'}.`
           });
         }
       });
@@ -2007,13 +2120,11 @@
       } else {
         if (chartCard) chartCard.style.display = 'block';
       }
-
       const expensesByMember = {};
       dataToRender.filter(m => m.type === 'expense').forEach(m => {
         const name = m.userName || 'Integrante';
         expensesByMember[name] = (expensesByMember[name] || 0) + (parseFloat(m.amount) || 0);
       });
-
       const labels = Object.keys(expensesByMember);
       const data = Object.values(expensesByMember);
       if (memberChartInstance) {
@@ -2057,7 +2168,6 @@
         const cat = m.category || 'Otros';
         expensesByCategory[cat] = (expensesByCategory[cat] || 0) + (parseFloat(m.amount) || 0);
       });
-
       const labels = Object.keys(expensesByCategory);
       const data = Object.values(expensesByCategory);
       if (categoryChartInstance) {
@@ -2083,7 +2193,7 @@
             legend: {
               position: 'bottom',
               labels: {
-                boxWidth: 12,
+                boxWidth: 10,
                 font: { size: 10 },
                 color: document.documentElement.classList.contains('dark') ? '#CBD5E1' : '#475569'
               }
@@ -2102,7 +2212,6 @@
       const scopeBadge = isPersonal 
         ? `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-md font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600"><i data-lucide="user" class="w-3 h-3 text-[#E83E8C]"></i> Personal</span>`
         : `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-md font-bold bg-[#E83E8C]/10 text-[#E83E8C] border border-[#E83E8C]/20"><i data-lucide="users" class="w-3 h-3"></i> Hogar</span>`;
-
       return `
         <div class="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-900/60 rounded-xl border border-slate-100 dark:border-slate-800 transition-colors">
           <div class="flex items-center gap-3">
@@ -2148,7 +2257,6 @@
       const m = now.getMonth(); 
       const pad = (n) => String(n).padStart(2, '0');
       const toStr = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
       if (range === 'thisMonth') {
         const start = `${y}-${pad(m + 1)}-01`;
         const endDate = new Date(y, m + 1, 0);
@@ -2172,27 +2280,22 @@
       return { start: null, end: null };
     }
 
-    /* OPCIÓN B: FILTRADO TRANSPARENTE DE MOVIMIENTOS */
     function filterMovements() {
       const searchEl = document.getElementById('searchInput');
       const typeEl = document.getElementById('filterType');
       const catEl = document.getElementById('filterCategory');
       const scopeEl = document.getElementById('filterScope');
-
       const search = searchEl ? searchEl.value.toLowerCase() : '';
       const type = typeEl ? typeEl.value : 'all';
       const cat = catEl ? catEl.value : 'all';
       const scopeFilter = scopeEl ? scopeEl.value : 'all';
       const { start, end } = getDateRangeBounds();
-
       const myUid = auth.currentUser ? auth.currentUser.uid : '';
       const myEmail = currentUserData ? currentUserData.email : '';
-
       let sourceData = [...movementsData];
       if (dashboardMode === 'personal') {
         sourceData = sourceData.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
-
       let filtered = sourceData.filter(m => {
         const matchesSearch = (m.note || '').toLowerCase().includes(search) ||
           (m.userName || '').toLowerCase().includes(search) ||
@@ -2204,7 +2307,6 @@
         if (scopeFilter === 'family') matchesScope = (m.scope === 'family' || !m.scope);
         else if (scopeFilter === 'personal') matchesScope = (m.scope === 'personal');
         else if (scopeFilter === 'mine') matchesScope = (m.userId === myUid || m.userEmail === myEmail);
-
         let matchesDate = true;
         if (start || end) {
           const d = m.date || '';
@@ -2213,7 +2315,6 @@
         }
         return matchesSearch && matchesType && matchesCat && matchesScope && matchesDate;
       });
-
       filtered.sort((a, b) => {
         const dateA = a.date || '';
         const dateB = b.date || '';
@@ -2222,7 +2323,6 @@
         const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.createdAt?.seconds ? b.createdAt.seconds * 1000 : (new Date(b.createdAt || 0).getTime() || 0));
         return timeB - timeA;
       });
-
       filteredMovementsCache = filtered;
       const container = document.getElementById('fullMovementsList');
       if (!container) return;
@@ -2281,13 +2381,11 @@
       const note = document.getElementById('movNote').value.trim();
       const receipt = document.getElementById('movReceiptBase64').value;
       const movId = document.getElementById('movId').value;
-
       if (!amount || amount <= 0) { showToast("Ingresa un monto válido"); return; }
       if (!category) { showToast("Selecciona una categoría"); return; }
       if (category.toLowerCase().includes('otros') && customCategoryVal.length > 0) {
         category = customCategoryVal;
       }
-
       const payload = {
         familyId: currentUserData.familyId,
         type: type,
@@ -2301,7 +2399,6 @@
         userName: currentUserData.displayName || currentUserData.email,
         userEmail: currentUserData.email
       };
-
       try {
         if (movId) {
           await db.collection('movements').doc(movId).update(payload);
@@ -2392,7 +2489,7 @@
       document.getElementById('receiptViewModal').classList.add('hidden');
     }
 
-    /* OPCIÓN B: METAS DE AHORRO CON RESPONSABLE TRANSPARENTE */
+    /* METAS DE AHORRO CON RESPONSABLE TRANSPARENTE */
     function renderGoals() {
       const container = document.getElementById('goalsList');
       const myUid = auth.currentUser ? auth.currentUser.uid : '';
@@ -2401,22 +2498,18 @@
       if (dashboardMode === 'personal') {
         displayGoals = displayGoals.filter(g => g.userId === myUid || g.scope === 'personal');
       }
-
       if (displayGoals.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6 col-span-2">${dashboardMode === 'personal' ? 'No tienes metas personales configuradas.' : 'No hay metas configuradas en el hogar.'}</p>`;
         return;
       }
-
       container.innerHTML = displayGoals.map(g => {
         const target = parseFloat(g.targetAmount) || 1;
         const current = parseFloat(g.currentAmount) || 0;
         const pct = Math.min(100, Math.round((current / target) * 100));
         const isPersonal = g.scope === 'personal';
-
         const scopeBadge = isPersonal
           ? `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-md font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"><i data-lucide="user" class="w-3 h-3 text-[#E83E8C]"></i> ${g.userName || 'Personal'}</span>`
           : `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded-md font-bold bg-[#E83E8C]/10 text-[#E83E8C]"><i data-lucide="users" class="w-3 h-3"></i> Familiar</span>`;
-
         return `
           <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
             <div class="flex items-center justify-between">
@@ -2533,7 +2626,7 @@
       } catch (err) { showToast("Error al eliminar meta"); }
     }
 
-    /* OPCIÓN B: PRESUPUESTOS CON RESPONSABLE TRANSPARENTE */
+    /* PRESUPUESTOS CON RESPONSABLE TRANSPARENTE */
     function renderBudgets() {
       const container = document.getElementById('budgetsList');
       const isPersonal = dashboardMode === 'personal';
@@ -2545,19 +2638,16 @@
         if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
         return;
       }
-
       const now = new Date();
       const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
       const expensesByCat = {};
       const myUid = auth.currentUser ? auth.currentUser.uid : '';
-
       movementsData.filter(m => {
         if (isPersonal && m.userId !== myUid) return false;
         return m.type === 'expense' && m.date && m.date.startsWith(currentMonthStr);
       }).forEach(m => {
         expensesByCat[m.category] = (expensesByCat[m.category] || 0) + parseFloat(m.amount);
       });
-
       container.innerHTML = categories.map(cat => {
         const limit = parseFloat(activeBudgets[cat]) || 1;
         const spent = expensesByCat[cat] || 0;
@@ -2578,7 +2668,6 @@
         const scopeBadge = isPersonal 
           ? `<span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.2 rounded font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"><i data-lucide="user" class="w-3 h-3 text-[#E83E8C]"></i> Personal</span>`
           : `<span class="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.2 rounded font-bold bg-[#E83E8C]/10 text-[#E83E8C]"><i data-lucide="users" class="w-3 h-3"></i> Hogar</span>`;
-
         return `
           <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-700/60 shadow-md space-y-3">
             <div class="flex items-center justify-between">
@@ -2674,57 +2763,22 @@
       } catch (err) { showToast("Error al eliminar"); }
     }
 
-    /* OPCIÓN B: RECURRENTES CON RESPONSABLE TRANSPARENTE */
+    /* GASTOS RECURRENTES CON ABONOS DINÁMICOS Y RESETEO AUTOMÁTICO */
     function renderRecurring() {
       const container = document.getElementById('recurringList');
       const homeSection = document.getElementById('homeRecurringSection');
       const homeList = document.getElementById('homeRecurringList');
       const myUid = auth.currentUser ? auth.currentUser.uid : '';
-
       let displayRecurring = [...recurringData];
       if (dashboardMode === 'personal') {
         displayRecurring = displayRecurring.filter(r => r.userId === myUid || r.scope === 'personal');
       }
-
       if (displayRecurring.length === 0) {
         if (container) container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${dashboardMode === 'personal' ? 'No tienes gastos recurrentes individuales.' : 'No hay gastos recurrentes configurados.'}</p>`;
         if (homeSection) homeSection.classList.add('hidden');
         if (typeof renderSmartAlerts === 'function') renderSmartAlerts();
         return;
       }
-
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const currentMonth = now.getMonth();
-      const currentDate = now.getDate();
-      const todayStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(currentDate).padStart(2, '0')}`;
-      const currentMonthStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
-      
-      const getWeekStart = (d) => {
-        const date = new Date(d);
-        const day = date.getDay();
-        const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-        const monday = new Date(date.setDate(diff));
-        return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
-      };
-      const currentWeekStart = getWeekStart(now);
-
-      const isItemPaid = (r) => {
-        const freq = r.frequency || 'monthly';
-        return movementsData.some(m => {
-          if (m.type !== 'expense' || !m.date) return false;
-          const isMatch = (m.recurringId === r.id) || (m.note && r.name && m.note.toLowerCase().includes(String(r.name).toLowerCase()));
-          if (!isMatch) return false;
-          if (freq === 'daily') return m.date === todayStr;
-          if (freq === 'weekly') return getWeekStart(new Date(m.date + 'T12:00:00')) === currentWeekStart;
-          if (freq === 'biweekly') {
-            if (!m.date.startsWith(currentMonthStr)) return false;
-            const mDay = parseInt(m.date.split('-')[2], 10);
-            return (currentDate <= 15) ? (mDay <= 15) : (mDay > 15);
-          }
-          return m.date.startsWith(currentMonthStr);
-        });
-      };
 
       const getPendingLabel = (r) => {
         const freq = r.frequency || 'monthly';
@@ -2746,40 +2800,45 @@
       if (container) {
         container.innerHTML = displayRecurring.map(r => {
           const iconName = CATEGORY_ICONS[r.category] || 'tag';
-          const paid = isItemPaid(r);
+          const status = getRecurringStatus(r);
           const freqLabel = getFreqLabel(r.frequency);
           const pendingText = getPendingLabel(r);
           const isPersonal = r.scope === 'personal';
-
           const scopeBadge = isPersonal
             ? `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"><i data-lucide="user" class="w-3 h-3 text-[#E83E8C]"></i> ${r.userName || 'Personal'}</span>`
             : `<span class="inline-flex items-center gap-1 text-[9px] px-2 py-0.5 rounded font-bold bg-[#E83E8C]/10 text-[#E83E8C]"><i data-lucide="users" class="w-3 h-3"></i> Hogar</span>`;
+          
+          let statusBadgeHTML = '';
+          if (status.isPaid) {
+            statusBadgeHTML = `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center gap-1"><i data-lucide="check-check" class="w-3 h-3"></i> Al día (${formatCurrency(status.paid)})</span>`;
+          } else if (status.isPartial) {
+            statusBadgeHTML = `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-pink-100 dark:bg-pink-950/60 text-[#E83E8C]">Abonado ${formatCurrency(status.paid)} / ${formatCurrency(status.target)} (Resta ${formatCurrency(status.remaining)})</span>`;
+          } else {
+            statusBadgeHTML = `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-600">Cobro: ${pendingText}</span>`;
+          }
 
           return `
-          <div class="flex items-center justify-between p-3.5 bg-white dark:bg-slate-800 rounded-2xl border ${paid ? 'border-emerald-200 dark:border-emerald-900/40' : 'border-slate-100 dark:border-slate-700/60'} shadow-md">
+          <div class="flex items-center justify-between p-3.5 bg-white dark:bg-slate-800 rounded-2xl border ${status.isPaid ? 'border-emerald-200 dark:border-emerald-900/40' : status.isPartial ? 'border-[#E83E8C]/40' : 'border-slate-100 dark:border-slate-700/60'} shadow-md">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${paid ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}">
-                <i data-lucide="${paid ? 'check-circle' : iconName}" class="w-4 h-4"></i>
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${status.isPaid ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}">
+                <i data-lucide="${status.isPaid ? 'check-circle' : iconName}" class="w-4 h-4"></i>
               </div>
               <div>
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <h4 class="font-bold text-xs text-slate-900 dark:text-white">${r.name}</h4>
                   ${scopeBadge}
-                  ${paid 
-                    ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600">Al día</span>` 
-                    : `<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-600">Cobro: ${pendingText}</span>`
-                  }
+                  ${statusBadgeHTML}
                 </div>
                 <p class="text-[11px] text-slate-400 mt-0.5">${r.category} • ${formatCurrency(r.amount)} • <span class="font-medium text-slate-500 dark:text-slate-400">${freqLabel}</span></p>
               </div>
             </div>
             <div class="flex items-center gap-2">
-              ${!paid ? `
-                <button onclick="handlePayRecurring('${r.id}')" class="px-3 py-1.5 bg-[#E83E8C]/10 text-[#E83E8C] hover:bg-[#E83E8C] hover:text-white text-xs font-bold rounded-xl transition-colors">
-                  Pagar
+              ${!status.isPaid ? `
+                <button onclick="openPayRecurringModal('${r.id}')" class="px-3 py-1.5 ${status.isPartial ? 'bg-[#E83E8C] text-white hover:bg-[#c72d73]' : 'bg-[#E83E8C]/10 text-[#E83E8C] hover:bg-[#E83E8C] hover:text-white'} text-xs font-bold rounded-xl transition-all shadow-sm">
+                  ${status.isPartial ? 'Abonar' : 'Pagar'}
                 </button>
               ` : `
-                <span class="p-1.5 text-emerald-500" title="Al día"><i data-lucide="check" class="w-4 h-4"></i></span>
+                <span class="p-1.5 text-emerald-500 font-bold" title="Al día"><i data-lucide="check-check" class="w-4 h-4"></i></span>
               `}
               <button onclick="handleDeleteRecurring('${r.id}')" class="p-1.5 text-slate-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </div>
@@ -2792,25 +2851,27 @@
         homeSection.classList.remove('hidden');
         homeList.innerHTML = displayRecurring.slice(0, 3).map(r => {
           const iconName = CATEGORY_ICONS[r.category] || 'tag';
-          const paid = isItemPaid(r);
+          const status = getRecurringStatus(r);
           const pendingText = getPendingLabel(r);
           return `
-          <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border ${paid ? 'border-emerald-200 dark:border-emerald-900/40' : 'border-slate-100 dark:border-slate-800'} transition-colors">
+          <div class="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-900/60 rounded-xl border ${status.isPaid ? 'border-emerald-200 dark:border-emerald-900/40' : status.isPartial ? 'border-[#E83E8C]/40' : 'border-slate-100 dark:border-slate-800'} transition-colors">
             <div class="flex items-center gap-3">
-              <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${paid ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}">
-                <i data-lucide="${paid ? 'check-circle' : iconName}" class="w-4 h-4"></i>
+              <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${status.isPaid ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-300'}">
+                <i data-lucide="${status.isPaid ? 'check-circle' : iconName}" class="w-4 h-4"></i>
               </div>
               <div>
                 <h4 class="font-bold text-xs text-slate-900 dark:text-white leading-tight">${r.name}</h4>
-                <p class="text-[10px] text-slate-400 mt-0.5">${formatCurrency(r.amount)} • ${paid ? '<span class="text-emerald-500 font-bold">Pagado</span>' : `<span class="text-amber-500 font-bold">Cobro: ${pendingText}</span>`}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">
+                  ${status.isPaid ? `<span class="text-emerald-500 font-bold">Al día (${formatCurrency(status.paid)})</span>` : status.isPartial ? `<span class="text-[#E83E8C] font-bold">Abonado ${formatCurrency(status.paid)} / Resta ${formatCurrency(status.remaining)}</span>` : `${formatCurrency(r.amount)} • <span class="text-amber-500 font-bold">Cobro: ${pendingText}</span>`}
+                </p>
               </div>
             </div>
-            ${!paid ? `
-              <button onclick="handlePayRecurring('${r.id}')" class="px-3 py-1.5 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white text-[11px] font-bold rounded-xl shadow-sm transition-transform active:scale-95">
-                Pagar
+            ${!status.isPaid ? `
+              <button onclick="openPayRecurringModal('${r.id}')" class="px-3 py-1.5 bg-gradient-to-r from-[#E83E8C] to-[#c72d73] hover:opacity-90 text-white text-[11px] font-bold rounded-xl shadow-sm transition-transform active:scale-95">
+                ${status.isPartial ? 'Abonar' : 'Pagar'}
               </button>
             ` : `
-              <span class="text-emerald-600 text-xs font-bold flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> Al día</span>
+              <span class="text-emerald-600 text-xs font-bold flex items-center gap-1"><i data-lucide="check-check" class="w-3.5 h-3.5"></i> Al día</span>
             `}
           </div>
           `;
@@ -2917,30 +2978,77 @@
       }
     }
 
-    async function handlePayRecurring(recId) {
+    /* MODAL DE PAGO / ABONO PARCIAL DE RECURRENTE */
+    function openPayRecurringModal(recId) {
       const rec = recurringData.find(r => r.id === recId);
       if (!rec) return;
-      const now = new Date();
-      const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      currentPayingRecurring = rec;
+      const status = getRecurringStatus(rec);
+
+      document.getElementById('payRecId').value = rec.id;
+      document.getElementById('payRecCategory').value = rec.category || 'Servicios';
+      document.getElementById('payRecScope').value = rec.scope || 'family';
+      document.getElementById('payRecModalTitle').innerText = `Abonar a ${rec.name}`;
       
+      document.getElementById('payRecTargetDisplay').innerText = formatCurrency(status.target);
+      document.getElementById('payRecPaidDisplay').innerText = formatCurrency(status.paid);
+      document.getElementById('payRecRemainingDisplay').innerText = formatCurrency(status.remaining);
+      
+      const defaultAmount = status.remaining > 0 ? status.remaining : status.target;
+      document.getElementById('payRecAmount').value = defaultAmount > 0 ? defaultAmount.toFixed(2) : '';
+      
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      document.getElementById('payRecDate').value = `${year}-${month}-${day}`;
+      document.getElementById('payRecNote').value = status.isPartial ? `Abono restante para ${rec.name}` : `Pago de ${rec.name}`;
+
+      document.getElementById('payRecurringModal').classList.remove('hidden');
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function closePayRecurringModal() {
+      document.getElementById('payRecurringModal').classList.add('hidden');
+      currentPayingRecurring = null;
+    }
+
+    async function handleSaveRecurringPayment(e) {
+      e.preventDefault();
+      const recId = document.getElementById('payRecId').value;
+      const rec = recurringData.find(r => r.id === recId) || currentPayingRecurring;
+      const amount = parseFloat(document.getElementById('payRecAmount').value);
+      const date = document.getElementById('payRecDate').value;
+      const note = document.getElementById('payRecNote').value.trim();
+      const category = document.getElementById('payRecCategory').value || rec?.category || 'Servicios';
+      const scope = document.getElementById('payRecScope').value || rec?.scope || 'family';
+
+      if (!amount || amount <= 0) {
+        showToast("Ingresa un monto válido");
+        return;
+      }
+
       try {
-        await db.collection('movements').add({
+        const payload = {
           familyId: currentUserData.familyId,
           type: 'expense',
-          scope: rec.scope || 'family',
-          amount: rec.amount,
-          category: rec.category,
-          date: localDate,
-          note: `Pago Recurrente: ${rec.name}`,
-          recurringId: rec.id,
+          scope: scope,
+          amount: amount,
+          category: category,
+          date: date,
+          note: note || (rec ? `Pago Recurrente: ${rec.name}` : 'Pago Recurrente'),
+          recurringId: recId,
           userId: auth.currentUser.uid,
           userName: currentUserData.displayName || currentUserData.email,
           userEmail: currentUserData.email,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        showToast(`Pago registrado: ${rec.name}`);
-      } catch (err) { 
-        showToast("Error al registrar pago"); 
+        };
+
+        await db.collection('movements').add(payload);
+        showToast(`Abono registrado: ${formatCurrency(amount)}`);
+        closePayRecurringModal();
+      } catch (err) {
+        showToast("Error al registrar pago: " + err.message);
       }
     }
 
@@ -2987,7 +3095,6 @@
           </div>
         </div>
       `).join('');
-
       if (currentUserData.role === 'admin' && pending.length > 0) {
         pendingSection.classList.remove('hidden');
         pendingContainer.innerHTML = pending.map(m => `
@@ -3115,16 +3222,13 @@
       showToast("Generando reporte Excel (.xlsx)...");
       const myUid = auth.currentUser ? auth.currentUser.uid : '';
       const myEmail = currentUserData ? currentUserData.email : '';
-
       let baseData = [...movementsData];
       if (dashboardMode === 'personal') {
         baseData = baseData.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
-
       let data = (filteredMovementsCache && Array.isArray(filteredMovementsCache) && document.getElementById('filterDateRange'))
         ? [...filteredMovementsCache]
         : [...baseData];
-
       const exportDesde = document.getElementById('exportDesde')?.value;
       const exportHasta = document.getElementById('exportHasta')?.value;
       if (exportDesde || exportHasta) {
@@ -3142,14 +3246,11 @@
           return true;
         });
       }
-
       if (!data || data.length === 0) {
         showToast("No hay movimientos en el rango seleccionado.");
         return;
       }
-
       data.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'es', { sensitivity: 'base' }));
-
       let totalInc = 0;
       let totalExp = 0;
       data.forEach(m => {
@@ -3158,7 +3259,6 @@
         else totalExp += amt;
       });
       const net = totalInc - totalExp;
-
       const isPersonal = dashboardMode === 'personal';
       const userName = (currentUserData && currentUserData.displayName) ? currentUserData.displayName : 'Usuario';
       const tituloReporte = isPersonal ? `REPORTE FINANCIERO INDIVIDUAL - ${userName.toUpperCase()}` : `REPORTE FINANCIERO DEL HOGAR`;
@@ -3175,7 +3275,6 @@
           const worksheet = workbook.addWorksheet('Movimientos', {
             views: [{ showGridLines: true }]
           });
-
           // Banner Principal
           worksheet.mergeCells('A1:G2');
           const titleCell = worksheet.getCell('A1');
@@ -3187,7 +3286,7 @@
           };
           titleCell.font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
           titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
-
+          
           // Metadatos
           worksheet.getCell('A3').value = isPersonal ? 'Espacio Individual:' : 'Grupo Familiar:';
           worksheet.getCell('A3').font = { bold: true, size: 10 };
@@ -3195,7 +3294,6 @@
           worksheet.getCell('F3').value = 'Fecha de Emisión:';
           worksheet.getCell('F3').font = { bold: true, size: 10 };
           worksheet.getCell('G3').value = now.toLocaleDateString('es-ES');
-
           if (exportDesde || exportHasta) {
             worksheet.getCell('A4').value = 'Rango Filtrado:';
             worksheet.getCell('A4').font = { bold: true, size: 10 };
@@ -3322,6 +3420,7 @@
         const montoFormatted = (parseFloat(m.amount) || 0).toFixed(2).replace('.', ',');
         csv += `"${cat}"${SEP}"${formatDate(m.date) || ''}"${SEP}"${tipo}"${SEP}"${alc}"${SEP}${montoFormatted}${SEP}"${note}"${SEP}"${user}"\n`;
       });
+
       const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -3339,16 +3438,13 @@
       showToast("Preparando PDF...");
       const myUid = auth.currentUser ? auth.currentUser.uid : '';
       const myEmail = currentUserData ? currentUserData.email : '';
-
       let baseData = [...movementsData];
       if (dashboardMode === 'personal') {
         baseData = baseData.filter(m => m.userEmail === myEmail || m.userId === myUid);
       }
-
       let data = (filteredMovementsCache && Array.isArray(filteredMovementsCache) && document.getElementById('filterDateRange'))
         ? [...filteredMovementsCache]
         : [...baseData];
-
       const exportDesde = document.getElementById('exportDesde')?.value;
       const exportHasta = document.getElementById('exportHasta')?.value;
       if (exportDesde || exportHasta) {
@@ -3366,14 +3462,11 @@
           return true;
         });
       }
-
       if (!data || data.length === 0) {
         showToast("No hay movimientos en las fechas seleccionadas.");
         return;
       }
-
       data.sort((a, b) => (a.category || '').localeCompare(b.category || '', 'es', { sensitivity: 'base' }));
-
       let totalInc = 0;
       let totalExp = 0;
       data.forEach(m => {
@@ -3382,14 +3475,12 @@
         else totalExp += amt;
       });
       const net = totalInc - totalExp;
-
       const isPersonal = dashboardMode === 'personal';
       const userName = (currentUserData && currentUserData.displayName) ? currentUserData.displayName : '';
       const docHeaderTitle = isPersonal ? 'Reporte Financiero Individual' : 'Reporte Financiero del Hogar';
       const familyName = isPersonal ? `Titular: ${userName}` : ((currentFamilyData && currentFamilyData.familyName) ? currentFamilyData.familyName : 'Mi Espacio');
       const now = new Date();
       const stamp = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
-
       let base64Logo = null;
       try {
         base64Logo = await new Promise((resolve, reject) => {
@@ -3407,18 +3498,15 @@
           img.src = 'icon-192.png?v=2';
         });
       } catch (err) {}
-
       try {
         const jspdfNS = window.jspdf || window.jsPDF;
         const JsPDFCtor = jspdfNS && (jspdfNS.jsPDF || jspdfNS);
         if (!JsPDFCtor) throw new Error('jsPDF no disponible');
         const doc = new JsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const pageW = doc.internal.pageSize.getWidth();
-
         // Encabezado
         doc.setFillColor(232, 62, 140);
         doc.rect(0, 0, pageW, 28, 'F');
-
         if (base64Logo) {
           doc.setFillColor(255, 255, 255);
           doc.setGState(new doc.GState({ opacity: 0.2 }));
@@ -3426,18 +3514,15 @@
           doc.setGState(new doc.GState({ opacity: 1 }));
           doc.addImage(base64Logo, 'PNG', 14, 8, 12, 12);
         }
-
         doc.setTextColor(255, 255, 255);
         doc.setFontSize(16);
         doc.setFont('helvetica', 'bold');
         doc.text(docHeaderTitle, 32, 14); 
-
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
         let subtitulo = isPersonal ? 'Movimientos Personales' : 'Movimientos Globales';
         if (exportDesde || exportHasta) subtitulo += ' · Filtrado por fechas';
         doc.text(subtitulo, 32, 22);
-
         doc.setFontSize(9);
         doc.text(stamp, pageW - 14, 14, { align: 'right' });
         doc.text(familyName, pageW - 14, 22, { align: 'right' });
@@ -3447,19 +3532,15 @@
         doc.setFontSize(11);
         doc.setFont('helvetica', 'bold');
         doc.text('Resumen Financiero', 14, 40);
-
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(10);
         doc.setTextColor(5, 150, 105);
         doc.text(`Ingresos: ${formatCurrency(totalInc)}`, 14, 48);
-
         doc.setTextColor(225, 29, 72);
         doc.text(`Gastos: ${formatCurrency(totalExp)}`, 80, 48);
-
         doc.setTextColor(30, 41, 59);
         doc.setFont('helvetica', 'bold');
         doc.text(`Balance: ${formatCurrency(net)}`, 140, 48);
-
         if (userName) {
           doc.setFont('helvetica', 'normal');
           doc.setFontSize(9);
@@ -3477,7 +3558,6 @@
           m.note || '',
           m.userName || ''
         ]);
-
         if (typeof doc.autoTable === 'function') {
           doc.autoTable({
             startY: 62,
@@ -3494,12 +3574,10 @@
             margin: { left: 14, right: 14 }
           });
         }
-
         const finalY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 12 : 280;
         doc.setFontSize(8);
         doc.setTextColor(148, 163, 184);
         doc.text('Ahorro Familiar — Plataforma de Gestión Financiera', pageW / 2, Math.min(finalY, 290), { align: 'center' });
-
         const fileName = isPersonal ? `reporte_individual_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf` : `reporte_familiar_${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}.pdf`;
         doc.save(fileName);
         showToast("PDF descargado correctamente");
